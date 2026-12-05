@@ -1,0 +1,226 @@
+
+.browse-page {
+  min-height: 100vh;
+  background: #f8f9fc;
+  color: #20243a;
+}
+
+.browse-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 7%;
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.browse-nav h2 {
+  font-size: 26px;
+}
+
+.browse-nav h2 span {
+  color: #7565e8;
+}
+
+.browse-nav a {
+  color: #7565e8;
+  font-weight: 600;
+}
+
+.browse-content {
+  max-width: 1100px;
+  margin: auto;
+  padding: 45px 25px;
+}
+
+.browse-content > h1 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.browse-content > p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.search-box {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+  margin-bottom: 35px;
+  outline: none;
+}
+
+.search-box:focus {
+  border-color: #7565e8;
+}
+
+.browse-content section {
+  margin-bottom: 45px;
+}
+
+.browse-content section h2 {
+  margin-bottom: 20px;
+  font-size: 23px;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.browse-card {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+
+.report-label {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.lost-label {
+  background: #ffe8e8;
+  color: #d64545;
+}
+
+.found-label {
+  background: #e5f8ed;
+  color: #21864b;
+}
+
+.browse-card h3 {
+  font-size: 20px;
+  margin-bottom: 15px;
+}
+
+.browse-card p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 7px;
+}
+
+.browse-card button {
+  padding: 11px 18px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #7565e8;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.browse-card button:hover {
+  background: #6251d0;
+}
+
+.error-message {
+  color: #d64545;
+  margin-bottom: 20px;
+}
+
+/* Claim Form */
+
+.claim-form {
+  background: white;
+  padding: 28px;
+  margin: 30px 0;
+  border-radius: 14px;
+  border: 1px solid #eee;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+  max-width: 650px;
+}
+
+.claim-form h2 {
+  color: #20243a;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.claim-form label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #444;
+}
+
+.claim-form textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 15px;
+  resize: vertical;
+  outline: none;
+  margin-bottom: 15px;
+}
+
+.claim-form textarea:focus {
+  border-color: #7565e8;
+}
+
+.claim-form button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #7565e8;
+  color: white;
+  font-weight: 600;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.claim-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.claim-form button[type="button"] {
+  background: #e9e9ef;
+  color: #333;
+}
+
+.claim-form p {
+  margin-top: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .browse-content {
+    padding: 30px 16px;
+  }
+
+  .browse-content > h1 {
+    font-size: 25px;
+  }
+
+  .browse-nav {
+    padding: 18px 20px;
+  }
+
+  .claim-form {
+    padding: 20px;
+  }
+
+  .claim-form button {
+    margin-bottom: 10px;
+  }
+}
