@@ -1,6 +1,8 @@
+
 /* Browse Reports — marketplace-style page */
 
 /* Hero header */
+
 .browse-hero {
   background:
     radial-gradient(700px 320px at 15% -20%, rgba(167, 151, 232, 0.22), transparent 65%),
@@ -42,6 +44,7 @@
 }
 
 /* Search and filters */
+
 .browse-controls {
   display: flex;
   gap: 12px;
@@ -91,9 +94,7 @@
   font-size: 14.5px;
   font-weight: 600;
   color: var(--ink-700);
-  background: #fbfaff
-    url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237565e8' d='M1.7.7 6 5l4.3-4.3L11.7 1.7 6 7.7.3.7z'/%3E%3C/svg%3E")
-    no-repeat right 14px center;
+  background: #fbfaff;
   appearance: none;
   outline: none;
   cursor: pointer;
@@ -106,6 +107,7 @@
 }
 
 /* Lost / Found / All toggle */
+
 .type-toggle {
   display: flex;
   background: var(--lavender-50);
@@ -123,8 +125,7 @@
   font-weight: 700;
   padding: 8px 16px;
   border-radius: 8px;
-  transition: background 0.18s ease, color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .type-toggle button:hover {
@@ -138,6 +139,7 @@
 }
 
 /* Sections */
+
 .browse-section {
   margin-bottom: 52px;
 }
@@ -191,9 +193,10 @@
 }
 
 /* Card grid: 3 / 2 / 1 */
+
 .report-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
 }
 
@@ -202,17 +205,18 @@
 }
 
 /* Report cards */
+
 .report-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 22px;
   overflow-wrap: anywhere;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.22s ease, box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .report-card:hover {
@@ -280,18 +284,22 @@
   flex: 1;
 }
 
+/* Card details — labels stay on one line */
+
 .card-meta {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 
 .card-meta p {
   display: flex;
-  justify-content: space-between;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-700);
@@ -299,10 +307,11 @@
 
 .card-meta p span {
   color: var(--ink-400);
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   font-size: 11px;
   letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .card-btn {
@@ -312,6 +321,7 @@
 }
 
 /* Match cards */
+
 .match-card {
   display: flex;
   flex-direction: column;
@@ -321,8 +331,7 @@
   padding: 22px;
   overflow-wrap: anywhere;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.22s ease, box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .match-card:hover {
@@ -425,6 +434,7 @@
 }
 
 /* Empty states */
+
 .empty-state {
   padding: 44px 24px;
   text-align: center;
@@ -461,11 +471,13 @@
 }
 
 /* Error message */
+
 .browse-page .alert-error {
   margin-bottom: 28px;
 }
 
-/* Claim form modal (unchanged behaviour, polished surface) */
+/* Claim form modal */
+
 .claim-overlay {
   position: fixed;
   inset: 0;
@@ -544,13 +556,15 @@
 }
 
 /* Tablet: two columns */
+
 @media (max-width: 1024px) {
   .report-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* Mobile */
+
 @media (max-width: 640px) {
   .browse-hero-inner {
     padding: 40px 16px 36px;
