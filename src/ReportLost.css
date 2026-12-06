@@ -1,30 +1,47 @@
+/* Shared report form page (ReportLost + ReportFound) */
+
 .report-page {
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(120deg, #f1efff, #f8f9fc);
-  padding: 35px 20px;
+  padding: 40px 20px;
+  background:
+    radial-gradient(600px 300px at 12% 0%, rgba(167, 151, 232, 0.16), transparent 60%),
+    radial-gradient(600px 300px at 90% 100%, rgba(140, 210, 175, 0.12), transparent 60%),
+    var(--bg);
 }
 
 .report-card {
   width: 100%;
-  max-width: 550px;
-  background: white;
-  padding: 40px;
+  max-width: 580px;
+  padding: 42px 38px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.report-icon {
+  width: 60px;
+  height: 60px;
   border-radius: 18px;
-  box-shadow: 0 12px 40px rgba(50, 40, 100, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  background: var(--lavender-100);
+  margin-bottom: 20px;
 }
 
 .report-card h1 {
-  color: #25264b;
-  font-size: 28px;
-  margin-bottom: 10px;
+  color: var(--ink-900);
+  font-size: 26px;
+  margin-bottom: 8px;
 }
 
 .report-card > p {
-  color: #77788a;
+  color: var(--ink-500);
   margin-bottom: 28px;
+  font-size: 14.5px;
 }
 
 .report-card form {
@@ -32,61 +49,44 @@
   flex-direction: column;
 }
 
-.report-card label {
-  color: #292a4b;
-  font-weight: 600;
-  margin-bottom: 8px;
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
-.report-card input,
-.report-card select,
-.report-card textarea {
-  padding: 13px;
-  border: 1px solid #deddeb;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  font-size: 14px;
-  font-family: inherit;
-  background: white;
+.report-card .alert {
+  margin-bottom: 18px;
 }
 
-.report-card textarea {
-  resize: vertical;
-}
-
-.report-card input:focus,
-.report-card select:focus,
-.report-card textarea:focus {
-  outline: none;
-  border-color: #7565e8;
-}
-
-.report-card button {
+.report-submit {
+  width: 100%;
   padding: 14px;
-  background: #7565e8;
-  color: white;
-  border: none;
-  border-radius: 8px;
   font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
+  margin-top: 4px;
 }
 
-.report-card button:hover {
-  background: #5e4fd0;
-}
-
-.report-card > a {
+.report-back {
   display: block;
   text-align: center;
   margin-top: 22px;
-  color: #7565e8;
+  color: var(--lavender-700);
   font-weight: 700;
-  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s ease;
 }
 
-@media (max-width: 600px) {
+.report-back:hover {
+  color: var(--lavender-900);
+}
+
+@media (max-width: 560px) {
   .report-card {
-    padding: 25px;
+    padding: 30px 22px;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }

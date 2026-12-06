@@ -93,11 +93,29 @@ function getMatchDetails(lost, found) {
   return { score, reasons, isPossibleMatch }
 }
 
+function formatDate(value) {
+  if (!value) return 'N/A'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  })
+}
+
+function statusBadgeClass(status) {
+  if (status === 'open') return 'badge badge-open'
+  if (status === 'returned') return 'badge badge-returned'
+  return 'badge badge-returned'
+}
+
 function BrowseReports() {
   const [lostReports, setLostReports] = useState([])
   const [foundReports, setFoundReports] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('')
   const [error, setError] = useState('')
   const [currentUserId, setCurrentUserId] = useState(null)
   const [selectedReportId, setSelectedReportId] = useState(null)
@@ -138,18 +156,20 @@ function BrowseReports() {
     fetchReports()
   }, [])
 
+  const matchesFilter = (item, locationField) =>
+    `${item.item_name} ${item.category} ${item.description} ${item[locationField]}`
+      .toLowerCase()
+      .includes(search.toLowerCase()) &&
+    (category === '' || item.category === category)
+
   // Search lost reports
   const filteredLost = lostReports.filter((item) =>
-    `${item.item_name} ${item.category} ${item.description} ${item.location_lost}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
+    matchesFilter(item, 'location_lost')
   )
 
   // Search found reports
   const filteredFound = foundReports.filter((item) =>
-    `${item.item_name} ${item.category} ${item.description} ${item.location_found}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
+    matchesFilter(item, 'location_found')
   )
 
   // Generate possible matches
@@ -170,37 +190,71 @@ function BrowseReports() {
   ).sort((a, b) => b.score - a.score)
 
   if (loading) {
-    return <p>Loading reports...</p>
+    return <div className="page-loading">Loading reports…</div>
   }
 
+  const categories = [
+    ...new Set(
+      [...lostReports, ...foundReports]
+        .map((item) => item.category)
+        .filter(Boolean)
+    )
+  ]
+
   return (
-    <div className="browse-page">
-      <nav className="browse-nav">
-        <h2>Find<span>It</span></h2>
-        <a href="/">Dashboard</a>
+    <div className="page browse-page">
+      <nav className="app-nav">
+        <a href="/" className="brand">
+          <span className="brand-mark">◈</span>
+          Find<span>It</span>
+        </a>
+
+        <div className="nav-side">
+          <a href="/" className="btn btn-ghost">Dashboard</a>
+        </div>
       </nav>
 
-      <main className="browse-content">
-        <h1>Browse Lost & Found Reports</h1>
-        <p>Search through items reported across your campus.</p>
+      <main className="page-content">
+        <div className="page-heading rise">
+          <p className="eyebrow">CAMPUS REPORTS</p>
+          <h1>Browse Lost &amp; Found Reports</h1>
+          <p>Search through items reported across your campus.</p>
+        </div>
 
-        <input
-          className="search-box"
-          type="text"
-          placeholder="Search by item, category or location..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="browse-controls card rise">
+          <div className="browse-search">
+            <span className="search-glyph" aria-hidden="true">⌕</span>
+            <input
+              className="search-box"
+              type="text"
+              placeholder="Search by item, category or location…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <select
+            className="category-filter"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Filter by category"
+          >
+            <option value="">All categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
 
         {error && (
-          <p className="error-message">Error: {error}</p>
+          <p className="alert alert-error">Error: {error}</p>
         )}
 
         {/* Possible Matches */}
-        <section>
-          <h2>✨ Possible Matches ({possibleMatches.length})</h2>
+        <section className="browse-section">
+          <h2>✨ Possible Matches <span className="count-pill">{possibleMatches.length}</span></h2>
 
-          <p>
+          <p className="section-sub">
             FindIt compares lost and found reports to suggest
             potentially matching items.
           </p>
@@ -211,96 +265,105 @@ function BrowseReports() {
                 className="browse-card match-card"
                 key={`${match.lost.id}-${match.found.id}`}
               >
-                <span className="report-label found-label">
-                  POSSIBLE MATCH
-                </span>
+                <div className="match-header">
+                  <span className="report-label match-label">
+                    POSSIBLE MATCH
+                  </span>
+                  <span className="match-score">{match.score} pts</span>
+                </div>
 
                 <h3>
                   {match.lost.item_name} ↔ {match.found.item_name}
                 </h3>
 
-                <p>
-                  <strong>Match score:</strong> {match.score} points
-                </p>
+                <div className="match-pair">
+                  <div className="match-pair-side">
+                    <span className="badge badge-lost">Lost</span>
+                    <p>{match.lost.item_name}</p>
+                    <p className="pair-meta">{match.lost.location_lost}</p>
+                  </div>
+                  <div className="match-pair-side">
+                    <span className="badge badge-found">Found</span>
+                    <p>{match.found.item_name}</p>
+                    <p className="pair-meta">{match.found.location_found}</p>
+                  </div>
+                </div>
 
-                <p>
-                  <strong>Lost item:</strong> {match.lost.item_name}
-                </p>
+                <div className="match-reasons">
+                  <strong>Why it matched:</strong>
 
-                <p>
-                  <strong>Lost location:</strong> {match.lost.location_lost}
-                </p>
+                  <ul>
+                    {match.reasons.map((reason, index) => (
+                      <li key={index}>{reason}</li>
+                    ))}
+                  </ul>
+                </div>
 
-                <p>
-                  <strong>Found item:</strong> {match.found.item_name}
-                </p>
-
-                <p>
-                  <strong>Found location:</strong> {match.found.location_found}
-                </p>
-
-                <p><strong>Why it matched:</strong></p>
-
-                <ul>
-                  {match.reasons.map((reason, index) => (
-                    <li key={index}>{reason}</li>
-                  ))}
-                </ul>
-
-                <p>
-                  <strong>Note:</strong> This is an automatic suggestion,
-                  not confirmation that the items are the same.
+                <p className="match-note">
+                  This is an automatic suggestion, not confirmation
+                  that the items are the same.
                 </p>
               </div>
             ))}
 
             {possibleMatches.length === 0 && (
-              <p>No strong possible matches found yet.</p>
+              <div className="empty-state">
+                No strong possible matches found yet.
+              </div>
             )}
           </div>
         </section>
 
         {/* Lost Items */}
-        <section>
-          <h2>Lost Items ({filteredLost.length})</h2>
+        <section className="browse-section">
+          <h2>Lost Items <span className="count-pill">{filteredLost.length}</span></h2>
 
           <div className="report-grid">
             {filteredLost.map((item) => (
-              <div className="browse-card" key={item.id}>
-                <span className="report-label lost-label">LOST</span>
+              <div className="browse-card card" key={item.id}>
+                <div className="card-top">
+                  <span className="report-label lost-label">LOST</span>
+                  <span className={statusBadgeClass(item.status)}>{item.status}</span>
+                </div>
                 <h3>{item.item_name}</h3>
-                <p><strong>Category:</strong> {item.category}</p>
-                <p><strong>Description:</strong> {item.description}</p>
-                <p><strong>Date:</strong> {item.date_lost}</p>
-                <p><strong>Location:</strong> {item.location_lost}</p>
-                <p><strong>Status:</strong> {item.status}</p>
+                <p className="card-desc">{item.description}</p>
+                <div className="card-meta">
+                  <p><span>Category</span>{item.category || 'N/A'}</p>
+                  <p><span>Date</span>{formatDate(item.date_lost)}</p>
+                  <p><span>Location</span>{item.location_lost}</p>
+                </div>
               </div>
             ))}
 
             {filteredLost.length === 0 && (
-              <p>No lost items found.</p>
+              <div className="empty-state">No lost items found.</div>
             )}
           </div>
         </section>
 
         {/* Found Items */}
-        <section>
-          <h2>Found Items ({filteredFound.length})</h2>
+        <section className="browse-section">
+          <h2>Found Items <span className="count-pill">{filteredFound.length}</span></h2>
 
           <div className="report-grid">
             {filteredFound.map((item) => (
-              <div className="browse-card" key={item.id}>
-                <span className="report-label found-label">FOUND</span>
+              <div className="browse-card card" key={item.id}>
+                <div className="card-top">
+                  <span className="report-label found-label">FOUND</span>
+                  <span className={statusBadgeClass(item.status)}>{item.status}</span>
+                </div>
                 <h3>{item.item_name}</h3>
-                <p><strong>Category:</strong> {item.category}</p>
-                <p><strong>Description:</strong> {item.description}</p>
-                <p><strong>Date:</strong> {item.date_found}</p>
-                <p><strong>Location:</strong> {item.location_found}</p>
-                <p><strong>Status:</strong> {item.status}</p>
+                <p className="card-desc">{item.description}</p>
+                <div className="card-meta">
+                  <p><span>Category</span>{item.category || 'N/A'}</p>
+                  <p><span>Date</span>{formatDate(item.date_found)}</p>
+                  <p><span>Location</span>{item.location_found}</p>
+                </div>
 
                 {item.status === 'open' &&
                   item.user_id !== currentUserId && (
                     <button
+                      className="btn btn-primary card-btn"
                       type="button"
                       onClick={() => setSelectedReportId(item.id)}
                     >
@@ -311,7 +374,7 @@ function BrowseReports() {
             ))}
 
             {filteredFound.length === 0 && (
-              <p>No found items found.</p>
+              <div className="empty-state">No found items found.</div>
             )}
           </div>
         </section>

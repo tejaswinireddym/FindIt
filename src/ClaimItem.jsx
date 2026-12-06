@@ -40,30 +40,62 @@ function ClaimItem({ reportId, onClose }) {
   }
 
   return (
-    <div className="claim-form">
-      <h2>Claim This Item</h2>
+    <div className="claim-overlay" role="dialog" aria-modal="true">
+      <div className="claim-form card rise">
+        <div className="claim-form-head">
+          <h2>Claim This Item</h2>
+          <button
+            type="button"
+            className="claim-close"
+            onClick={onClose}
+            aria-label="Close claim form"
+          >
+            ×
+          </button>
+        </div>
 
-      <form onSubmit={handleSubmit}>
-        <label>Why do you believe this item belongs to you?</label>
+        <p className="claim-form-sub">
+          Tell the admins why this item belongs to you. Verified
+          claims are approved securely.
+        </p>
 
-        <textarea
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder="Describe identifying details to help verify your ownership..."
-          required
-          minLength={10}
-        />
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="claim-reason">
+              Why do you believe this item belongs to you?
+            </label>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Submitting...' : 'Submit Claim'}
-        </button>
+            <textarea
+              id="claim-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Describe identifying details to help verify your ownership…"
+              required
+              minLength={10}
+            />
+          </div>
 
-        <button type="button" onClick={onClose}>
-          Cancel
-        </button>
-      </form>
+          <div className="claim-form-actions">
+            <button className="btn btn-primary" type="submit" disabled={loading}>
+              {loading ? 'Submitting…' : 'Submit Claim'}
+            </button>
 
-      {message && <p>{message}</p>}
+            <button className="btn btn-ghost" type="button" onClick={onClose}>
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        {message && (
+          <div
+            className={`alert ${
+              message.startsWith('Error') ? 'alert-error' : 'alert-success'
+            }`}
+          >
+            {message}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

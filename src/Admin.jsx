@@ -133,103 +133,149 @@ function Admin() {
     }
   }
 
+  const pendingCount = claims.filter((c) => c.status === 'pending').length
+
+  const statusBadge = (status) => {
+    if (status === 'pending') return 'badge badge-pending'
+    if (status === 'approved') return 'badge badge-approved'
+    if (status === 'rejected') return 'badge badge-rejected'
+    return 'badge badge-returned'
+  }
+
   return (
-    <div className="admin-page">
-      <nav className="admin-nav">
-        <h2>Find<span>It</span> Admin</h2>
-        <a href="/">Back to Home</a>
+    <div className="page admin-page">
+      <nav className="app-nav">
+        <a href="/" className="brand">
+          <span className="brand-mark">◈</span>
+          Find<span>It</span> Admin
+        </a>
+
+        <div className="nav-side">
+          <a href="/" className="btn btn-ghost">Back to Home</a>
+        </div>
       </nav>
 
-      <main className="admin-content">
-        <h1>Admin Dashboard</h1>
-        <p>Review and manage submitted item claims.</p>
+      <main className="page-content">
+        <div className="page-heading rise">
+          <p className="eyebrow">ADMINISTRATION</p>
+          <h1>Admin Dashboard</h1>
+          <p>Review and manage submitted item claims.</p>
+        </div>
 
         {message && (
-          <p className="admin-message">{message}</p>
+          <div
+            className={`alert ${
+              message.toLowerCase().startsWith('error') ||
+              message.startsWith('Access denied') ||
+              message.startsWith('Something went wrong') ||
+              message.startsWith('Could not')
+                ? 'alert-error'
+                : 'alert-success'
+            }`}
+          >
+            {message}
+          </div>
         )}
 
         {loading ? (
-          <p>Loading claims...</p>
+          <div className="page-loading">Loading claims…</div>
         ) : (
           <>
-            <h2>Submitted Claims ({claims.length})</h2>
-
-            {claims.length === 0 ? (
-              <p>No claims have been submitted yet.</p>
-            ) : (
-              <div className="admin-grid">
-                {claims.map((claim) => (
-                  <div className="admin-card" key={claim.id}>
-                    <h3>
-                      {claim.found_reports?.item_name ||
-                        'Item details unavailable'}
-                    </h3>
-
-                    <p>
-                      <strong>Category:</strong>{' '}
-                      {claim.found_reports?.category || 'N/A'}
-                    </p>
-
-                    <p>
-                      <strong>Description:</strong>{' '}
-                      {claim.found_reports?.description || 'N/A'}
-                    </p>
-
-                    <p>
-                      <strong>Location:</strong>{' '}
-                      {claim.found_reports?.location_found || 'N/A'}
-                    </p>
-
-                    <p>
-                      <strong>Date Found:</strong>{' '}
-                      {claim.found_reports?.date_found || 'N/A'}
-                    </p>
-
-                    <div className="claim-reason">
-                      <strong>Claimant's Reason:</strong>
-                      <p>{claim.claim_reason}</p>
-                    </div>
-
-                    <p>
-                      <strong>Status:</strong> {claim.status}
-                    </p>
-
-                    {claim.status === 'pending' && (
-                      <div className="admin-actions">
-                        <button
-                          disabled={updatingClaimId !== null}
-                          onClick={() =>
-                            updateClaimStatus(
-                              claim.id,
-                              'approved',
-                              claim.found_report_id
-                            )
-                          }
-                        >
-                          {updatingClaimId === claim.id
-                            ? 'Updating...'
-                            : 'Approve'}
-                        </button>
-
-                        <button
-                          className="reject-btn"
-                          disabled={updatingClaimId !== null}
-                          onClick={() =>
-                            updateClaimStatus(
-                              claim.id,
-                              'rejected',
-                              claim.found_report_id
-                            )
-                          }
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
+            <div className="admin-summary rise">
+              <div className="summary-card card">
+                <span className="summary-value">{claims.length}</span>
+                <span className="summary-label">Total Claims</span>
               </div>
-            )}
+
+              <div className="summary-card card">
+                <span className="summary-value summary-warn">{pendingCount}</span>
+                <span className="summary-label">Awaiting Review</span>
+              </div>
+
+              <div className="summary-card card">
+                <span className="summary-value summary-ok">
+                  {claims.length - pendingCount}
+                </span>
+                <span className="summary-label">Resolved</span>
+              </div>
+            </div>
+
+            <section className="admin-section rise">
+              <h2>Submitted Claims</h2>
+
+              {claims.length === 0 ? (
+                <div className="empty-state">
+                  No claims have been submitted yet.
+                </div>
+              ) : (
+                <div className="admin-grid">
+                  {claims.map((claim) => (
+                    <div className="admin-card card" key={claim.id}>
+                      <div className="card-top">
+                        <h3>
+                          {claim.found_reports?.item_name ||
+                            'Item details unavailable'}
+                        </h3>
+                        <span className={statusBadge(claim.status)}>
+                          {claim.status}
+                        </span>
+                      </div>
+
+                      <div className="card-meta">
+                        <p><span>Category</span>{claim.found_reports?.category || 'N/A'}</p>
+                        <p><span>Location</span>{claim.found_reports?.location_found || 'N/A'}</p>
+                        <p><span>Date Found</span>{claim.found_reports?.date_found || 'N/A'}</p>
+                      </div>
+
+                      {claim.found_reports?.description && (
+                        <p className="admin-desc">
+                          {claim.found_reports.description}
+                        </p>
+                      )}
+
+                      <div className="claim-reason">
+                        <strong>Claimant&apos;s Reason</strong>
+                        <p>{claim.claim_reason}</p>
+                      </div>
+
+                      {claim.status === 'pending' && (
+                        <div className="admin-actions">
+                          <button
+                            className="btn btn-success"
+                            disabled={updatingClaimId !== null}
+                            onClick={() =>
+                              updateClaimStatus(
+                                claim.id,
+                                'approved',
+                                claim.found_report_id
+                              )
+                            }
+                          >
+                            {updatingClaimId === claim.id
+                              ? 'Updating…'
+                              : 'Approve'}
+                          </button>
+
+                          <button
+                            className="btn btn-danger reject-btn"
+                            disabled={updatingClaimId !== null}
+                            onClick={() =>
+                              updateClaimStatus(
+                                claim.id,
+                                'rejected',
+                                claim.found_report_id
+                              )
+                            }
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </>
         )}
       </main>

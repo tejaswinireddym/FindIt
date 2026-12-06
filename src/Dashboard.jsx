@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
 import './Dashboard.css'
@@ -46,73 +45,110 @@ function Dashboard() {
   }
 
   if (loading) {
-    return <p>Loading your dashboard...</p>
+    return <div className="page-loading">Loading your dashboard…</div>
   }
 
   if (error || !user) {
     return (
-      <div>
-        <p>{error || 'Please log in again.'}</p>
-        <a href="/login">Go to Login</a>
+      <div className="dash-error">
+        <div className="card dash-error-card">
+          <p>{error || 'Please log in again.'}</p>
+          <a href="/login" className="btn btn-primary">Go to Login</a>
+        </div>
       </div>
     )
   }
 
   const fullName = user.user_metadata?.full_name || 'FindIt User'
   const role = user.user_metadata?.role || 'User'
+  const initial = fullName.charAt(0).toUpperCase()
 
   return (
-    <div className="dashboard">
-      <nav className="dashboard-nav">
-        <h2>Find<span>It</span></h2>
-        <button onClick={handleLogout}>Logout</button>
+    <div className="page dashboard">
+      <nav className="app-nav">
+        <a href="/" className="brand">
+          <span className="brand-mark">◈</span>
+          Find<span>It</span>
+        </a>
+
+        <div className="nav-side">
+          <div className="nav-avatar" title={fullName}>{initial}</div>
+          <button className="btn btn-ghost" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
       </nav>
 
-      <main className="dashboard-content">
-        <div className="welcome-section">
-          <p>YOUR CAMPUS, CONNECTED.</p>
-          <h1>Welcome, {fullName}!</h1>
+      <main className="page-content">
+        <div className="page-heading rise">
+          <p className="eyebrow">YOUR CAMPUS, CONNECTED.</p>
+          <h1>Welcome back, {fullName.split(' ')[0]}!</h1>
           <p>Manage your lost and found reports from here.</p>
         </div>
 
-        <div className="profile-card">
-          <h2>Your Profile</h2>
-          <p><strong>Name:</strong> {fullName}</p>
-          <p><strong>Email:</strong> {user.email}</p>
-          <p><strong>Account Type:</strong> {role}</p>
+        <div className="profile-card card rise">
+          <div className="profile-row">
+            <div className="profile-avatar">{initial}</div>
+            <div className="profile-details">
+              <h2>{fullName}</h2>
+              <p>{user.email}</p>
+            </div>
+            <span className="badge badge-returned">{role}</span>
+          </div>
         </div>
 
-        <div className="dashboard-actions">
+        <div className="dashboard-actions rise">
           <h2>What would you like to do?</h2>
 
           <div className="action-grid">
-            <div className="action-card">
-              <h3>🔎 Report Lost Item</h3>
-              <p>Report something you've misplaced on campus.</p>
-              <button onClick={() => window.location.href = '/report-lost'}>
+            <div className="action-card card">
+              <div className="action-icon action-icon-lost">🔎</div>
+              <h3>Report Lost Item</h3>
+              <p>Report something you&apos;ve misplaced on campus and let the community help you find it.</p>
+              <button
+                className="btn btn-primary"
+                onClick={() => window.location.href = '/report-lost'}
+              >
                 Report Lost
               </button>
             </div>
 
-            <div className="action-card">
-              <h3>📦 Report Found Item</h3>
-              <p>Help someone recover an item you've found.</p>
-              <button onClick={() => window.location.href = '/report-found'}>
+            <div className="action-card card">
+              <div className="action-icon action-icon-found">📦</div>
+              <h3>Report Found Item</h3>
+              <p>Help someone recover an item you&apos;ve found. Every return makes campus better.</p>
+              <button
+                className="btn btn-success"
+                onClick={() => window.location.href = '/report-found'}
+              >
                 Report Found
+              </button>
+            </div>
+
+            <div className="action-card card">
+              <div className="action-icon action-icon-browse">🗂️</div>
+              <h3>Browse Reports</h3>
+              <p>Search through all campus reports and discover possible matches for your items.</p>
+              <button
+                className="btn btn-secondary"
+                onClick={() => window.location.href = '/browse-reports'}
+              >
+                Browse Reports
               </button>
             </div>
           </div>
 
-          <div className="browse-button-container">
-            <button onClick={() => window.location.href = '/browse-reports'}>
-              Browse Lost & Found Reports
-            </button>
-          </div>
-
           {isAdmin && (
-            <div className="browse-button-container">
-              <button onClick={() => window.location.href = '/admin'}>
-                Admin Dashboard
+            <div className="admin-entry card">
+              <div>
+                <h3>Admin Dashboard</h3>
+                <p>Review submitted claims and verify ownership.</p>
+              </div>
+              <button
+                className="btn btn-primary"
+                onClick={() => window.location.href = '/admin'}
+              >
+                Open Admin
               </button>
             </div>
           )}

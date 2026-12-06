@@ -1,4 +1,3 @@
-
 import './App.css'
 import Login from './Login'
 import Signup from './Signup'
@@ -35,7 +34,7 @@ function App() {
   }, [])
 
   if (checkingSession) {
-    return <p>Loading...</p>
+    return <div className="page-loading">Loading FindIt…</div>
   }
 
   if (currentPath === '/login') {
@@ -89,50 +88,75 @@ function App() {
   return (
     <div className="app">
       <nav className="navbar">
-        <h2 className="logo">Find<span>It</span></h2>
+        <a href="/" className="brand">
+          <span className="brand-mark">◈</span>
+          Find<span>It</span>
+        </a>
 
         <div className="nav-links">
           <a href="#home">Home</a>
-          <a href="#about">About</a>
+          <a href="#about">How It Works</a>
           <a href="#contact">Contact</a>
         </div>
 
-        <a href="/login" className="login-btn">Login</a>
+        <div className="nav-actions">
+          <a href="/signup" className="signup-link">Sign Up</a>
+          <a href="/login" className="btn btn-primary login-btn">Login</a>
+        </div>
       </nav>
 
       <main className="hero" id="home">
-        <div className="hero-content">
-          <p className="tagline">SMART CAMPUS LOST & FOUND</p>
+        <div className="hero-glow hero-glow-left" aria-hidden="true" />
+        <div className="hero-glow hero-glow-right" aria-hidden="true" />
+
+        <div className="hero-content rise">
+          <p className="tagline">SMART CAMPUS LOST &amp; FOUND</p>
 
           <h1>
             Lost Something?
             <br />
-            <span>Let's Find It.</span>
+            <span>Let&apos;s Find It.</span>
           </h1>
 
           <p className="description">
             A smarter way to report, search and recover lost
-            belongings across your campus.
+            belongings across your campus — with automatic matching
+            that connects lost reports to found items.
           </p>
 
           <div className="hero-buttons">
             <button
-              className="primary-btn"
+              className="btn btn-primary"
               onClick={() => window.location.href = '/login'}
             >
               Report Lost Item
             </button>
 
             <button
-              className="secondary-btn"
+              className="btn btn-secondary"
               onClick={() => window.location.href = '/login'}
             >
               Report Found Item
             </button>
           </div>
+
+          <div className="hero-stats">
+            <div className="hero-stat">
+              <strong>Fast</strong>
+              <span>Report in under a minute</span>
+            </div>
+            <div className="hero-stat">
+              <strong>Smart</strong>
+              <span>Automatic match suggestions</span>
+            </div>
+            <div className="hero-stat">
+              <strong>Safe</strong>
+              <span>Admin-verified claims</span>
+            </div>
+          </div>
         </div>
 
-        <div className="hero-card">
+        <div className="hero-card rise">
           <div className="search-icon">🔎</div>
           <h2>Find what matters.</h2>
 
@@ -140,6 +164,21 @@ function App() {
             Search campus reports and discover possible
             matches for your missing belongings.
           </p>
+
+          <div className="hero-card-points">
+            <div className="point">
+              <span className="point-dot" />
+              Browse every lost &amp; found report
+            </div>
+            <div className="point">
+              <span className="point-dot" />
+              Get match suggestions with reasons
+            </div>
+            <div className="point">
+              <span className="point-dot" />
+              Claim securely, verified by admins
+            </div>
+          </div>
 
           <div className="card-label">YOUR CAMPUS, CONNECTED.</div>
         </div>
@@ -156,12 +195,12 @@ function App() {
           <div className="feature-card">
             <div className="feature-icon">📝</div>
             <h3>Report an Item</h3>
-            <p>Submit details about something you've lost or found.</p>
+            <p>Submit details about something you&apos;ve lost or found.</p>
           </div>
 
-          <div className="feature-card">
+          <div className="feature-card feature-card-accent">
             <div className="feature-icon">🔍</div>
-            <h3>Search & Match</h3>
+            <h3>Search &amp; Match</h3>
             <p>Browse reports and discover possible matching items.</p>
           </div>
 
@@ -174,9 +213,24 @@ function App() {
       </section>
 
       <footer id="contact">
-        <h2>FindIt</h2>
-        <p>Making campus lost and found simpler.</p>
-        <p>© 2026 FindIt. All rights reserved.</p>
+        <div className="footer-inner">
+          <div className="footer-brand">
+            <div className="brand brand-light">
+              <span className="brand-mark">◈</span>
+              Find<span>It</span>
+            </div>
+            <p>Making campus lost and found simpler.</p>
+          </div>
+
+          <div className="footer-links">
+            <a href="#home">Home</a>
+            <a href="#about">How It Works</a>
+            <a href="/login">Login</a>
+            <a href="/signup">Sign Up</a>
+          </div>
+        </div>
+
+        <p className="footer-copy">© 2026 FindIt. All rights reserved.</p>
       </footer>
     </div>
   )
