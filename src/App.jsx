@@ -1,3 +1,4 @@
+
 import './App.css'
 import Login from './Login'
 import Signup from './Signup'
@@ -6,6 +7,8 @@ import ReportLost from './ReportLost'
 import ReportFound from './ReportFound'
 import BrowseReports from './BrowseReports'
 import Admin from './Admin'
+import ClaimNotifications from './ClaimNotifications'
+import NotificationCenter from './NotificationCenter'
 import { supabase } from './supabase'
 import { useState, useEffect } from 'react'
 
@@ -51,7 +54,13 @@ function App() {
       return null
     }
 
-    return <Admin />
+    return (
+      <>
+        <ClaimNotifications userId={session.user.id} />
+        <NotificationCenter userId={session.user.id} />
+        <Admin />
+      </>
+    )
   }
 
   if (currentPath === '/report-lost') {
@@ -60,7 +69,13 @@ function App() {
       return null
     }
 
-    return <ReportLost />
+    return (
+      <>
+        <ClaimNotifications userId={session.user.id} />
+        <NotificationCenter userId={session.user.id} />
+        <ReportLost />
+      </>
+    )
   }
 
   if (currentPath === '/report-found') {
@@ -69,7 +84,13 @@ function App() {
       return null
     }
 
-    return <ReportFound />
+    return (
+      <>
+        <ClaimNotifications userId={session.user.id} />
+        <NotificationCenter userId={session.user.id} />
+        <ReportFound />
+      </>
+    )
   }
 
   if (currentPath === '/browse-reports') {
@@ -78,11 +99,23 @@ function App() {
       return null
     }
 
-    return <BrowseReports />
+    return (
+      <>
+        <ClaimNotifications userId={session.user.id} />
+        <NotificationCenter userId={session.user.id} />
+        <BrowseReports />
+      </>
+    )
   }
 
   if (session) {
-    return <Dashboard />
+    return (
+      <>
+        <ClaimNotifications userId={session.user.id} />
+        <NotificationCenter userId={session.user.id} />
+        <Dashboard />
+      </>
+    )
   }
 
   return (

@@ -1,12 +1,20 @@
+
 import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
 import './Dashboard.css'
+import './MyActivity.css'
 
 function Dashboard() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
+
+  const [lostReports, setLostReports] = useState([])
+  const [foundReports, setFoundReports] = useState([])
+  const [claims, setClaims] = useState([])
+  const [showClaims, setShowClaims] = useState(false)
+  const [activityLoading, setActivityLoading] = useState(true)
 
   useEffect(() => {
     const getUser = async () => {
@@ -28,20 +36,109 @@ function Dashboard() {
           if (!adminError && adminData) {
             setIsAdmin(true)
           }
+
+          await loadActivity(data.user.id)
         }
       } catch (err) {
         setError('Unable to load your account.')
       } finally {
         setLoading(false)
+        setActivityLoading(false)
       }
     }
 
     getUser()
   }, [])
 
+  const loadActivity = async (userId) => {
+    const [lostResult, foundResult, claimsResult] =
+      await Promise.all([
+        supabase
+          .from('lost_reports')
+          .select('*')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false }),
+
+        supabase
+          .from('found_reports')
+          .select('*')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false }),
+
+        supabase
+          .from('claims')
+          .select('*')
+          .eq('claimant_id', userId)
+          .order('created_at', { ascending: false })
+      ])
+
+    if (lostResult.error) {
+      console.error('Error loading lost reports:', lostResult.error)
+    } else {
+      setLostReports(lostResult.data || [])
+    }
+
+    if (foundResult.error) {
+      console.error('Error loading found reports:', foundResult.error)
+    } else {
+      setFoundReports(foundResult.data || [])
+    }
+
+    if (claimsResult.error) {
+      console.error('Error loading claims:', claimsResult.error)
+    } else {
+      const userClaims = claimsResult.data || []
+      const foundIds = [
+        ...new Set(userClaims.map((claim) => claim.found_report_id))
+      ]
+
+      if (foundIds.length > 0) {
+        const { data: relatedReports, error: relatedError } =
+          await supabase
+            .from('found_reports')
+            .select('id, item_name, category, location_found')
+            .in('id', foundIds)
+
+        if (relatedError) {
+          console.error('Error loading claimed items:', relatedError)
+        }
+
+        const reportMap = Object.fromEntries(
+          (relatedReports || []).map((report) => [
+            report.id,
+            report
+          ])
+        )
+
+        setClaims(
+          userClaims.map((claim) => ({
+            ...claim,
+            foundReport: reportMap[claim.found_report_id] || null
+          }))
+        )
+      } else {
+        setClaims([])
+      }
+    }
+  }
+
   const handleLogout = async () => {
     await supabase.auth.signOut()
     window.location.href = '/login'
+  }
+
+  const formatDate = (date) => {
+    if (!date) return 'Date unavailable'
+
+    return new Date(date).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    })
+  }
+
+  const statusClass = (status) => {
+    return `activity-status status-${(status || 'open').toLowerCase()}`
   }
 
   if (loading) {
@@ -153,6 +250,158 @@ function Dashboard() {
             </div>
           )}
         </div>
+
+        {/* MY ACTIVITY */}
+        <section className="my-activity rise">
+          <div className="activity-heading">
+            <div>
+              <p className="eyebrow">YOUR ACCOUNT</p>
+              <h2>My Activity</h2>
+              <p>Track the reports and claims you've submitted.</p>
+            </div>
+
+            <button
+              className="btn btn-secondary"
+              onClick={() => loadActivity(user.id)}
+            >
+              Refresh
+            </button>
+          </div>
+
+          {activityLoading ? (
+            <p className="activity-empty">Loading your activity...</p>
+          ) : (
+            <>
+              <div className="activity-summary">
+                <div className="activity-summary-card">
+                  <span>Lost Reports</span>
+                  <strong>{lostReports.length}</strong>
+                </div>
+
+                <div className="activity-summary-card">
+                  <span>Found Reports</span>
+                  <strong>{foundReports.length}</strong>
+                </div>
+
+                <div className="activity-summary-card">
+                  <span>My Claims</span>
+                  <strong>{claims.length}</strong>
+                </div>
+              </div>
+
+              <div className="activity-section">
+                <h3>🔎 My Lost Reports</h3>
+
+                {lostReports.length === 0 ? (
+                  <p className="activity-empty">
+                    You haven't submitted any lost reports yet.
+                  </p>
+                ) : (
+                  <div className="activity-list">
+                    {lostReports.map((report) => (
+                      <div className="activity-card" key={report.id}>
+                        <div>
+                          <h4>{report.item_name}</h4>
+                          <p>{report.category} · {report.location_lost}</p>
+                          <small>Reported: {formatDate(report.created_at)}</small>
+                        </div>
+                        <span className={statusClass(report.status)}>
+                          {report.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="activity-section">
+                <h3>📦 My Found Reports</h3>
+
+                {foundReports.length === 0 ? (
+                  <p className="activity-empty">
+                    You haven't submitted any found reports yet.
+                  </p>
+                ) : (
+                  <div className="activity-list">
+                    {foundReports.map((report) => (
+                      <div className="activity-card" key={report.id}>
+                        <div>
+                          <h4>{report.item_name}</h4>
+                          <p>{report.category} · {report.location_found}</p>
+                          <small>Reported: {formatDate(report.created_at)}</small>
+                        </div>
+                        <span className={statusClass(report.status)}>
+                          {report.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* EXPANDABLE MY CLAIMS */}
+              <div className="activity-section">
+                <div className="claims-toggle-card">
+                  <div className="claims-toggle-info">
+                    <div className="claims-toggle-icon">📋</div>
+
+                    <div>
+                      <h3>My Claims</h3>
+                      <p>
+                        Track the claims you have submitted and check their status.
+                      </p>
+                      <span>{claims.length} total claims</span>
+                    </div>
+                  </div>
+
+                  <button
+                    className="claims-view-button"
+                    onClick={() => setShowClaims(!showClaims)}
+                    aria-expanded={showClaims}
+                  >
+                    {showClaims ? 'Hide Claims ↑' : 'View Claims ↓'}
+                  </button>
+                </div>
+
+                {showClaims && (
+                  <div className="claims-expanded">
+                    {claims.length === 0 ? (
+                      <p className="activity-empty">
+                        You haven't submitted any claims yet.
+                      </p>
+                    ) : (
+                      <div className="activity-list">
+                        {claims.map((claim) => (
+                          <div className="activity-card" key={claim.id}>
+                            <div>
+                              <h4>
+                                {claim.foundReport?.item_name || 'Found item'}
+                              </h4>
+
+                              <p>
+                                {claim.foundReport?.category || 'Category unavailable'}
+                                {' · '}
+                                {claim.foundReport?.location_found || 'Location unavailable'}
+                              </p>
+
+                              <small>
+                                Submitted: {formatDate(claim.created_at)}
+                              </small>
+                            </div>
+
+                            <span className={statusClass(claim.status)}>
+                              {claim.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </section>
       </main>
     </div>
   )

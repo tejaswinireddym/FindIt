@@ -9,32 +9,109 @@ function Admin() {
   const [message, setMessage] = useState('')
   const [updatingClaimId, setUpdatingClaimId] = useState(null)
 
+  const [statistics, setStatistics] = useState({
+    lostReports: 0,
+    foundReports: 0,
+    pendingClaims: 0,
+    approvedClaims: 0,
+    returnedItems: 0
+  })
+
   const fetchClaims = async () => {
     setLoading(true)
 
-    const { data, error } = await supabase
-      .from('claims')
-      .select(`
-        id,
-        claim_reason,
-        status,
-        created_at,
-        claimant_id,
-        found_report_id,
-        found_reports (
-          item_name,
-          category,
-          description,
-          location_found,
-          date_found
-        )
-      `)
-      .order('created_at', { ascending: false })
+    const [
+      claimsResult,
+      lostResult,
+      foundResult,
+      pendingResult,
+      approvedResult,
+      returnedFoundResult,
+      returnedLostResult
+    ] = await Promise.all([
+      supabase
+        .from('claims')
+        .select(`
+          id,
+          claim_reason,
+          status,
+          created_at,
+          claimant_id,
+          found_report_id,
+          lost_report_id,
+          found_reports (
+            item_name,
+            category,
+            description,
+            location_found,
+            date_found
+          ),
+          lost_reports (
+            item_name,
+            category,
+            location_lost
+          )
+        `)
+        .order('created_at', { ascending: false }),
 
-    if (error) {
-      setMessage('Error loading claims: ' + error.message)
+      supabase
+        .from('lost_reports')
+        .select('id', { count: 'exact', head: true }),
+
+      supabase
+        .from('found_reports')
+        .select('id', { count: 'exact', head: true }),
+
+      supabase
+        .from('claims')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending'),
+
+      supabase
+        .from('claims')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'approved'),
+
+      supabase
+        .from('found_reports')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'returned'),
+
+      supabase
+        .from('lost_reports')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'returned')
+    ])
+
+    if (claimsResult.error) {
+      setMessage('Error loading claims: ' + claimsResult.error.message)
     } else {
-      setClaims(data || [])
+      setClaims(claimsResult.data || [])
+    }
+
+    const countResults = [
+      lostResult,
+      foundResult,
+      pendingResult,
+      approvedResult,
+      returnedFoundResult,
+      returnedLostResult
+    ]
+
+    const countError = countResults.find((result) => result.error)
+
+    if (countError) {
+      setMessage('Error loading statistics: ' + countError.error.message)
+    } else {
+      setStatistics({
+        lostReports: lostResult.count || 0,
+        foundReports: foundResult.count || 0,
+        pendingClaims: pendingResult.count || 0,
+        approvedClaims: approvedResult.count || 0,
+        returnedItems:
+          (returnedFoundResult.count || 0) +
+          (returnedLostResult.count || 0)
+      })
     }
 
     setLoading(false)
@@ -68,63 +145,123 @@ function Admin() {
     checkAdmin()
   }, [])
 
-  const updateClaimStatus = async (
-    claimId,
-    newStatus,
-    foundReportId
-  ) => {
+  const updateClaimStatus = async (claim, newStatus) => {
     if (updatingClaimId) return
 
     setMessage('')
-    setUpdatingClaimId(claimId)
+    setUpdatingClaimId(claim.id)
+
+    let foundReportUpdated = false
+    let lostReportUpdated = false
 
     try {
-      const { error: claimError } = await supabase
+      if (newStatus === 'approved') {
+        // First, mark the found report as returned.
+        const { data: foundData, error: foundError } = await supabase
+          .from('found_reports')
+          .update({ status: 'returned' })
+          .eq('id', claim.found_report_id)
+          .eq('status', 'open')
+          .select('id')
+          .maybeSingle()
+
+        if (foundError || !foundData) {
+          setMessage(
+            'Could not update the found report. It may already have been returned.'
+          )
+          return
+        }
+
+        foundReportUpdated = true
+
+        // Next, update only the lost report linked to this claim.
+        if (claim.lost_report_id) {
+          const { data: lostData, error: lostError } = await supabase
+            .from('lost_reports')
+            .update({ status: 'returned' })
+            .eq('id', claim.lost_report_id)
+            .eq('user_id', claim.claimant_id)
+            .eq('status', 'open')
+            .select('id')
+            .maybeSingle()
+
+          if (lostError || !lostData) {
+            await supabase
+              .from('found_reports')
+              .update({ status: 'open' })
+              .eq('id', claim.found_report_id)
+              .eq('status', 'returned')
+
+            foundReportUpdated = false
+
+            setMessage(
+              'Could not update the linked lost report. The claim was not approved. Please refresh and check the reports.'
+            )
+            return
+          }
+
+          lostReportUpdated = true
+        }
+      }
+
+      // Change the claim status after report updates succeed.
+      const { data: updatedClaim, error: claimError } = await supabase
         .from('claims')
         .update({ status: newStatus })
-        .eq('id', claimId)
+        .eq('id', claim.id)
         .eq('status', 'pending')
+        .select('id')
+        .maybeSingle()
 
-      if (claimError) {
-        setMessage('Error updating claim: ' + claimError.message)
+      if (claimError || !updatedClaim) {
+        // Roll back report statuses if the claim could not be updated.
+        if (lostReportUpdated) {
+          await supabase
+            .from('lost_reports')
+            .update({ status: 'open' })
+            .eq('id', claim.lost_report_id)
+            .eq('status', 'returned')
+        }
+
+        if (foundReportUpdated) {
+          await supabase
+            .from('found_reports')
+            .update({ status: 'open' })
+            .eq('id', claim.found_report_id)
+            .eq('status', 'returned')
+        }
+
+        setMessage(
+          claimError
+            ? 'Error updating claim: ' + claimError.message
+            : 'This claim is no longer pending. Please refresh the dashboard.'
+        )
         return
       }
 
       if (newStatus === 'approved') {
-        const { error: reportError } = await supabase
-          .from('found_reports')
-          .update({ status: 'returned' })
-          .eq('id', foundReportId)
-          .eq('status', 'open')
-
-        if (reportError) {
-          await supabase
-            .from('claims')
-            .update({ status: 'pending' })
-            .eq('id', claimId)
-
-          setMessage(
-            'Could not update item status: ' + reportError.message
-          )
-          return
-        }
-
         const { error: otherClaimsError } = await supabase
           .from('claims')
           .update({ status: 'rejected' })
-          .eq('found_report_id', foundReportId)
+          .eq('found_report_id', claim.found_report_id)
           .eq('status', 'pending')
-          .neq('id', claimId)
+          .neq('id', claim.id)
 
         if (otherClaimsError) {
           setMessage(
-            'Claim approved and item returned, but other pending claims could not be updated.'
+            'Claim approved and reports updated, but other pending claims could not be rejected.'
           )
           return
         }
-      }
 
-      setMessage(`Claim ${newStatus} successfully!`)
+        setMessage(
+          claim.lost_report_id
+            ? 'Claim approved! Both lost and found reports are now marked Returned.'
+            : 'Claim approved and found report returned. This older claim has no linked lost report.'
+        )
+      } else {
+        setMessage('Claim rejected successfully!')
+      }
     } catch (error) {
       setMessage('Something went wrong: ' + error.message)
     } finally {
@@ -132,8 +269,6 @@ function Admin() {
       await fetchClaims()
     }
   }
-
-  const pendingCount = claims.filter((c) => c.status === 'pending').length
 
   const statusBadge = (status) => {
     if (status === 'pending') return 'badge badge-pending'
@@ -178,27 +313,50 @@ function Admin() {
         )}
 
         {loading ? (
-          <div className="page-loading">Loading claims…</div>
+          <div className="page-loading">Loading dashboard…</div>
         ) : (
           <>
-            <div className="admin-summary rise">
-              <div className="summary-card card">
-                <span className="summary-value">{claims.length}</span>
-                <span className="summary-label">Total Claims</span>
+            <section className="admin-statistics rise">
+              <div className="admin-stat-card">
+                <span className="admin-stat-icon">🔎</span>
+                <div>
+                  <p>Total Lost Reports</p>
+                  <strong>{statistics.lostReports}</strong>
+                </div>
               </div>
 
-              <div className="summary-card card">
-                <span className="summary-value summary-warn">{pendingCount}</span>
-                <span className="summary-label">Awaiting Review</span>
+              <div className="admin-stat-card">
+                <span className="admin-stat-icon">📦</span>
+                <div>
+                  <p>Total Found Reports</p>
+                  <strong>{statistics.foundReports}</strong>
+                </div>
               </div>
 
-              <div className="summary-card card">
-                <span className="summary-value summary-ok">
-                  {claims.length - pendingCount}
-                </span>
-                <span className="summary-label">Resolved</span>
+              <div className="admin-stat-card">
+                <span className="admin-stat-icon">⏳</span>
+                <div>
+                  <p>Pending Claims</p>
+                  <strong>{statistics.pendingClaims}</strong>
+                </div>
               </div>
-            </div>
+
+              <div className="admin-stat-card">
+                <span className="admin-stat-icon">✅</span>
+                <div>
+                  <p>Approved Claims</p>
+                  <strong>{statistics.approvedClaims}</strong>
+                </div>
+              </div>
+
+              <div className="admin-stat-card">
+                <span className="admin-stat-icon">🎉</span>
+                <div>
+                  <p>Returned Items</p>
+                  <strong>{statistics.returnedItems}</strong>
+                </div>
+              </div>
+            </section>
 
             <section className="admin-section rise">
               <h2>Submitted Claims</h2>
@@ -222,9 +380,18 @@ function Admin() {
                       </div>
 
                       <div className="card-meta">
-                        <p><span>Category</span>{claim.found_reports?.category || 'N/A'}</p>
-                        <p><span>Location</span>{claim.found_reports?.location_found || 'N/A'}</p>
-                        <p><span>Date Found</span>{claim.found_reports?.date_found || 'N/A'}</p>
+                        <p>
+                          <span>Category</span>
+                          {claim.found_reports?.category || 'N/A'}
+                        </p>
+                        <p>
+                          <span>Location</span>
+                          {claim.found_reports?.location_found || 'N/A'}
+                        </p>
+                        <p>
+                          <span>Date Found</span>
+                          {claim.found_reports?.date_found || 'N/A'}
+                        </p>
                       </div>
 
                       {claim.found_reports?.description && (
@@ -238,17 +405,21 @@ function Admin() {
                         <p>{claim.claim_reason}</p>
                       </div>
 
+                      <div className="claim-reason">
+                        <strong>Linked Lost Report</strong>
+                        <p>
+                          {claim.lost_reports?.item_name ||
+                            'No linked lost report'}
+                        </p>
+                      </div>
+
                       {claim.status === 'pending' && (
                         <div className="admin-actions">
                           <button
                             className="btn btn-success"
                             disabled={updatingClaimId !== null}
                             onClick={() =>
-                              updateClaimStatus(
-                                claim.id,
-                                'approved',
-                                claim.found_report_id
-                              )
+                              updateClaimStatus(claim, 'approved')
                             }
                           >
                             {updatingClaimId === claim.id
@@ -260,11 +431,7 @@ function Admin() {
                             className="btn btn-danger reject-btn"
                             disabled={updatingClaimId !== null}
                             onClick={() =>
-                              updateClaimStatus(
-                                claim.id,
-                                'rejected',
-                                claim.found_report_id
-                              )
+                              updateClaimStatus(claim, 'rejected')
                             }
                           >
                             Reject

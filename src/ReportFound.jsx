@@ -9,6 +9,7 @@ function ReportFound() {
   const [description, setDescription] = useState('')
   const [dateFound, setDateFound] = useState('')
   const [locationFound, setLocationFound] = useState('')
+  const [collectionLocation, setCollectionLocation] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -34,7 +35,8 @@ function ReportFound() {
         category,
         description,
         date_found: dateFound,
-        location_found: locationFound
+        location_found: locationFound,
+        collection_location: collectionLocation
       })
 
     setLoading(false)
@@ -48,6 +50,7 @@ function ReportFound() {
       setDescription('')
       setDateFound('')
       setLocationFound('')
+      setCollectionLocation('')
     }
   }
 
@@ -126,6 +129,20 @@ function ReportFound() {
             </div>
           </div>
 
+          <div className="field">
+            <label htmlFor="collection-location">
+              Current Collection Location
+            </label>
+            <input
+              id="collection-location"
+              type="text"
+              placeholder="e.g. College Security Office"
+              value={collectionLocation}
+              onChange={(e) => setCollectionLocation(e.target.value)}
+              required
+            />
+          </div>
+
           {message && (
             <div
               className={`alert ${
@@ -136,7 +153,11 @@ function ReportFound() {
             </div>
           )}
 
-          <button className="btn btn-primary report-submit" type="submit" disabled={loading}>
+          <button
+            className="btn btn-primary report-submit"
+            type="submit"
+            disabled={loading}
+          >
             {loading ? 'Submitting…' : 'Submit Found Report'}
           </button>
         </form>

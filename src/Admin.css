@@ -1,3 +1,4 @@
+
 /* Admin dashboard */
 
 .admin-summary {
@@ -117,12 +118,92 @@
   padding: 12px;
 }
 
+/* ADMIN STATISTICS DASHBOARD */
+
+.admin-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 30px 0 42px;
+}
+
+.admin-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid #eae8f1;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 5px 18px rgba(40, 35, 80, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(40, 35, 80, 0.08);
+}
+
+.admin-stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: #eeeafd;
+  font-size: 23px;
+}
+
+.admin-stat-card:nth-child(2) .admin-stat-icon {
+  background: #e4f7ed;
+}
+
+.admin-stat-card:nth-child(3) .admin-stat-icon {
+  background: #fff4d9;
+}
+
+.admin-stat-card:nth-child(4) .admin-stat-icon {
+  background: #e5efff;
+}
+
+.admin-stat-card:nth-child(5) .admin-stat-icon {
+  background: #fce9f0;
+}
+
+.admin-stat-card p {
+  margin: 0 0 8px;
+  color: #77778a;
+  font-size: 13px;
+}
+
+.admin-stat-card strong {
+  color: #29263d;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 800px) {
+  .admin-statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .admin-summary {
     grid-template-columns: 1fr;
   }
 
   .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .admin-statistics {
     grid-template-columns: 1fr;
   }
 }
