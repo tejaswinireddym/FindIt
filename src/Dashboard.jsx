@@ -13,7 +13,11 @@ function Dashboard() {
   const [lostReports, setLostReports] = useState([])
   const [foundReports, setFoundReports] = useState([])
   const [claims, setClaims] = useState([])
+
+  const [showLostReports, setShowLostReports] = useState(false)
+  const [showFoundReports, setShowFoundReports] = useState(false)
   const [showClaims, setShowClaims] = useState(false)
+
   const [activityLoading, setActivityLoading] = useState(true)
 
   useEffect(() => {
@@ -289,67 +293,108 @@ function Dashboard() {
                 </div>
               </div>
 
+              {/* MY LOST REPORTS */}
               <div className="activity-section">
-                <h3>🔎 My Lost Reports</h3>
+                <div className="claims-toggle-card">
+                  <div className="claims-toggle-info">
+                    <div className="claims-toggle-icon">🔎</div>
+                    <div>
+                      <h3>My Lost Reports</h3>
+                      <p>View and track the items you've reported missing.</p>
+                      <span>{lostReports.length} total reports</span>
+                    </div>
+                  </div>
 
-                {lostReports.length === 0 ? (
-                  <p className="activity-empty">
-                    You haven't submitted any lost reports yet.
-                  </p>
-                ) : (
-                  <div className="activity-list">
-                    {lostReports.map((report) => (
-                      <div className="activity-card" key={report.id}>
-                        <div>
-                          <h4>{report.item_name}</h4>
-                          <p>{report.category} · {report.location_lost}</p>
-                          <small>Reported: {formatDate(report.created_at)}</small>
-                        </div>
-                        <span className={statusClass(report.status)}>
-                          {report.status}
-                        </span>
+                  <button
+                    className="claims-view-button"
+                    onClick={() => setShowLostReports(!showLostReports)}
+                    aria-expanded={showLostReports}
+                  >
+                    {showLostReports ? 'Hide Reports ↑' : 'View Reports ↓'}
+                  </button>
+                </div>
+
+                {showLostReports && (
+                  <div className="claims-expanded">
+                    {lostReports.length === 0 ? (
+                      <p className="activity-empty">
+                        You haven't submitted any lost reports yet.
+                      </p>
+                    ) : (
+                      <div className="activity-list">
+                        {lostReports.map((report) => (
+                          <div className="activity-card" key={report.id}>
+                            <div>
+                              <h4>{report.item_name}</h4>
+                              <p>{report.category} · {report.location_lost}</p>
+                              <small>Reported: {formatDate(report.created_at)}</small>
+                            </div>
+                            <span className={statusClass(report.status)}>
+                              {report.status}
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
                 )}
               </div>
 
+              {/* MY FOUND REPORTS */}
               <div className="activity-section">
-                <h3>📦 My Found Reports</h3>
+                <div className="claims-toggle-card">
+                  <div className="claims-toggle-info">
+                    <div className="claims-toggle-icon">📦</div>
+                    <div>
+                      <h3>My Found Reports</h3>
+                      <p>View and track the items you've reported found.</p>
+                      <span>{foundReports.length} total reports</span>
+                    </div>
+                  </div>
 
-                {foundReports.length === 0 ? (
-                  <p className="activity-empty">
-                    You haven't submitted any found reports yet.
-                  </p>
-                ) : (
-                  <div className="activity-list">
-                    {foundReports.map((report) => (
-                      <div className="activity-card" key={report.id}>
-                        <div>
-                          <h4>{report.item_name}</h4>
-                          <p>{report.category} · {report.location_found}</p>
-                          <small>Reported: {formatDate(report.created_at)}</small>
-                        </div>
-                        <span className={statusClass(report.status)}>
-                          {report.status}
-                        </span>
+                  <button
+                    className="claims-view-button"
+                    onClick={() => setShowFoundReports(!showFoundReports)}
+                    aria-expanded={showFoundReports}
+                  >
+                    {showFoundReports ? 'Hide Reports ↑' : 'View Reports ↓'}
+                  </button>
+                </div>
+
+                {showFoundReports && (
+                  <div className="claims-expanded">
+                    {foundReports.length === 0 ? (
+                      <p className="activity-empty">
+                        You haven't submitted any found reports yet.
+                      </p>
+                    ) : (
+                      <div className="activity-list">
+                        {foundReports.map((report) => (
+                          <div className="activity-card" key={report.id}>
+                            <div>
+                              <h4>{report.item_name}</h4>
+                              <p>{report.category} · {report.location_found}</p>
+                              <small>Reported: {formatDate(report.created_at)}</small>
+                            </div>
+                            <span className={statusClass(report.status)}>
+                              {report.status}
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
                 )}
               </div>
 
-              {/* EXPANDABLE MY CLAIMS */}
+              {/* MY CLAIMS */}
               <div className="activity-section">
                 <div className="claims-toggle-card">
                   <div className="claims-toggle-info">
                     <div className="claims-toggle-icon">📋</div>
-
                     <div>
                       <h3>My Claims</h3>
-                      <p>
-                        Track the claims you have submitted and check their status.
-                      </p>
+                      <p>Track the claims you have submitted and check their status.</p>
                       <span>{claims.length} total claims</span>
                     </div>
                   </div>
@@ -377,18 +422,15 @@ function Dashboard() {
                               <h4>
                                 {claim.foundReport?.item_name || 'Found item'}
                               </h4>
-
                               <p>
                                 {claim.foundReport?.category || 'Category unavailable'}
                                 {' · '}
                                 {claim.foundReport?.location_found || 'Location unavailable'}
                               </p>
-
                               <small>
                                 Submitted: {formatDate(claim.created_at)}
                               </small>
                             </div>
-
                             <span className={statusClass(claim.status)}>
                               {claim.status}
                             </span>
