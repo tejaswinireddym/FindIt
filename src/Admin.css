@@ -16,7 +16,7 @@
 }
 
 .summary-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
@@ -67,7 +67,7 @@
 }
 
 .admin-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
 }
 
@@ -89,6 +89,7 @@
   padding: 14px 16px;
   border-radius: var(--radius-sm);
   margin: 16px 0 0;
+  overflow-wrap: anywhere;
 }
 
 .claim-reason strong {

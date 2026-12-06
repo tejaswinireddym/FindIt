@@ -77,6 +77,19 @@ a {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 3px solid rgba(117, 101, 232, 0.45);
+  outline-offset: 2px;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.search-box:focus-visible,
+.category-filter:focus-visible {
+  outline: none;
+}
+
 img {
   max-width: 100%;
   display: block;
@@ -428,7 +441,26 @@ img {
 }
 
 .rise {
-  animation: rise 0.5s ease both;
+  animation: rise 0.4s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .rise {
+    animation: none;
+  }
+
+  .btn,
+  .feature-card,
+  .action-card,
+  .browse-card,
+  .admin-card,
+  .summary-card {
+    transition: none;
+  }
 }
 
 @media (max-width: 640px) {

@@ -1,5 +1,9 @@
 /* Landing page */
 
+html {
+  scroll-padding-top: 84px;
+}
+
 .app {
   min-height: 100vh;
   background: var(--bg);
@@ -84,14 +88,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 60px;
-  background: linear-gradient(135deg, #f3f0ff 0%, #f8f7fc 55%, #eef5f0 100%);
+  background: linear-gradient(135deg, #f4f1fd 0%, #f8f7fc 60%, #f1f6f2 100%);
 }
 
 .hero-glow {
   position: absolute;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: 0.55;
+  opacity: 0.32;
   pointer-events: none;
 }
 
@@ -100,7 +104,7 @@
   height: 420px;
   top: -140px;
   left: -120px;
-  background: rgba(167, 151, 232, 0.5);
+  background: rgba(167, 151, 232, 0.45);
 }
 
 .hero-glow-right {
@@ -108,7 +112,7 @@
   height: 380px;
   bottom: -160px;
   right: -100px;
-  background: rgba(140, 210, 175, 0.35);
+  background: rgba(140, 190, 165, 0.3);
 }
 
 .hero-content {
@@ -138,10 +142,7 @@
 }
 
 .hero-content h1 span {
-  background: linear-gradient(120deg, var(--lavender-600), var(--lavender-800));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--lavender-700);
 }
 
 .description {
@@ -167,9 +168,14 @@
   border-top: 1px solid var(--lavender-200);
 }
 
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+}
+
 .hero-stat strong {
   display: block;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--lavender-700);
   margin-bottom: 3px;
@@ -236,14 +242,6 @@
   color: var(--ink-700);
 }
 
-.point-dot {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--lavender-500), var(--lavender-700));
-}
-
 .card-label {
   margin-top: 26px;
   color: var(--lavender-700);
@@ -289,7 +287,7 @@
 }
 
 .feature-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-md);
   border-color: var(--lavender-200);
 }
@@ -333,7 +331,7 @@ footer {
   max-width: 1080px;
   margin: 0 auto;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 32px;
   flex-wrap: wrap;
@@ -417,6 +415,10 @@ footer {
 @media (max-width: 768px) {
   .nav-links {
     display: none;
+  }
+
+  .hero {
+    padding: 56px 6% 64px;
   }
 
   .hero-stats {
