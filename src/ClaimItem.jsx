@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
 function ClaimItem({ reportId, onClose }) {
-  const [reason, setReason] = useState('')
-  const [lostReports, setLostReports] = useState([])
   const [selectedLostReport, setSelectedLostReport] = useState('')
+  const [lostReports, setLostReports] = useState([])
+  const [fetchingReports, setFetchingReports] = useState(true)
+  const [reason, setReason] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
-  const [fetchingReports, setFetchingReports] = useState(true)
 
   useEffect(() => {
     const fetchLostReports = async () => {
@@ -38,6 +38,58 @@ function ClaimItem({ reportId, onClose }) {
 
     fetchLostReports()
   }, [])
+
+  // Notify every administrator about the new claim. Notifications
+  // live in the existing notifications table so they persist across
+  // refreshes. The exact message text is used as a duplicate guard.
+  const notifyAdmins = async (claimant, claimReason) => {
+    try {
+      const { data: report } = await supabase
+        .from('found_reports')
+        .select('item_name')
+        .eq('id', reportId)
+        .maybeSingle()
+
+      const itemName = report?.item_name || 'an item'
+      const claimantName =
+        claimant.user_metadata?.full_name || claimant.email || 'A user'
+
+      const title = 'New claim submitted'
+      const notificationMessage =
+        `${claimantName} submitted a claim for "${itemName}". ` +
+        `Reason: "${claimReason}"`
+
+      const { data: admins, error: adminsError } = await supabase
+        .from('admin_users')
+        .select('user_id')
+
+      if (adminsError || !admins || admins.length === 0) {
+        return
+      }
+
+      for (const admin of admins) {
+        const { data: existing } = await supabase
+          .from('notifications')
+          .select('id')
+          .eq('user_id', admin.user_id)
+          .eq('title', title)
+          .eq('message', notificationMessage)
+          .maybeSingle()
+
+        if (existing) continue
+
+        await supabase.from('notifications').insert({
+          user_id: admin.user_id,
+          title,
+          message: notificationMessage,
+          item_name: itemName
+        })
+      }
+    } catch (err) {
+      // A notification failure must never block the claim itself.
+      console.error('Could not notify administrators:', err)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -73,6 +125,7 @@ function ClaimItem({ reportId, onClose }) {
     if (error) {
       setMessage('Error: ' + error.message)
     } else {
+      await notifyAdmins(user, reason)
       setMessage('Claim submitted successfully! Await admin verification.')
       setReason('')
       setSelectedLostReport('')
