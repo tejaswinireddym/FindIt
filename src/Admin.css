@@ -83,6 +83,7 @@
   overflow-wrap: anywhere;
   transition: transform 0.22s ease, box-shadow 0.22s ease,
     border-color 0.22s ease;
+  cursor: pointer;
 }
 
 .admin-card:hover {
@@ -248,6 +249,10 @@ button.admin-stat-card:hover {
   background: #fce9f0;
 }
 
+.admin-stat-card:nth-child(6) .admin-stat-icon {
+  background: #fce9f0;
+}
+
 .admin-stat-card p {
   margin: 0 0 8px;
   color: #77778a;
@@ -258,6 +263,61 @@ button.admin-stat-card:hover {
   color: #29263d;
   font-size: 29px;
   font-weight: 800;
+}
+
+/* CLICKABLE STATISTICS CARDS */
+
+.clickable-stat-card {
+  cursor: pointer;
+}
+
+.clickable-stat-card:hover {
+  transform: translateY(-3px);
+}
+
+.clickable-stat-card.selected {
+  outline: 2px solid #87cefa;
+  box-shadow: 0 0 0 3px rgba(135, 206, 250, 0.15);
+}
+
+.clickable-stat-card:focus-visible,
+.admin-card:focus-visible {
+  outline: 2px solid #87cefa;
+  outline-offset: 3px;
+}
+
+/* EXPANDED CLAIM DETAILS */
+
+.admin-card.expanded {
+  border-color: #87cefa;
+}
+
+.expanded-claim-details {
+  margin-top: 16px;
+}
+
+.expanded-claim-details p {
+  overflow-wrap: anywhere;
+}
+
+.expanded-claim-details p span {
+  font-weight: 600;
+}
+
+.claim-expand-hint {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-top: 12px;
+}
+
+/* CLAIM SECTION HEADING */
+
+.admin-claims-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 /* RESPONSIVE DESIGN */

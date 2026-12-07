@@ -11,12 +11,14 @@ function Admin() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [detailClaim, setDetailClaim] = useState(null)
   const [claimantNames, setClaimantNames] = useState({})
+  const [expandedClaimId, setExpandedClaimId] = useState(null)
 
   const [statistics, setStatistics] = useState({
     lostReports: 0,
     foundReports: 0,
     pendingClaims: 0,
     approvedClaims: 0,
+    rejectedClaims: 0,
     returnedItems: 0
   })
 
@@ -29,6 +31,7 @@ function Admin() {
       foundResult,
       pendingResult,
       approvedResult,
+      rejectedResult,
       returnedFoundResult,
       returnedLostResult
     ] = await Promise.all([
@@ -57,33 +60,13 @@ function Admin() {
         `)
         .order('created_at', { ascending: false }),
 
-      supabase
-        .from('lost_reports')
-        .select('id', { count: 'exact', head: true }),
-
-      supabase
-        .from('found_reports')
-        .select('id', { count: 'exact', head: true }),
-
-      supabase
-        .from('claims')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'pending'),
-
-      supabase
-        .from('claims')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'approved'),
-
-      supabase
-        .from('found_reports')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'returned'),
-
-      supabase
-        .from('lost_reports')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'returned')
+      supabase.from('lost_reports').select('id', { count: 'exact', head: true }),
+      supabase.from('found_reports').select('id', { count: 'exact', head: true }),
+      supabase.from('claims').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('claims').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
+      supabase.from('claims').select('id', { count: 'exact', head: true }).eq('status', 'rejected'),
+      supabase.from('found_reports').select('id', { count: 'exact', head: true }).eq('status', 'returned'),
+      supabase.from('lost_reports').select('id', { count: 'exact', head: true }).eq('status', 'returned')
     ])
 
     if (claimsResult.error) {
@@ -92,13 +75,12 @@ function Admin() {
       setClaims(claimsResult.data || [])
     }
 
-    const loadedClaims = claimsResult.data || []
-
     const countResults = [
       lostResult,
       foundResult,
       pendingResult,
       approvedResult,
+      rejectedResult,
       returnedFoundResult,
       returnedLostResult
     ]
@@ -113,6 +95,7 @@ function Admin() {
         foundReports: foundResult.count || 0,
         pendingClaims: pendingResult.count || 0,
         approvedClaims: approvedResult.count || 0,
+        rejectedClaims: rejectedResult.count || 0,
         returnedItems:
           (returnedFoundResult.count || 0) +
           (returnedLostResult.count || 0)
@@ -120,13 +103,9 @@ function Admin() {
     }
 
     setLoading(false)
-
-    return loadedClaims
+    return claimsResult.data || []
   }
 
-  // Resolve claimant display names from the auth admin API so the
-  // cards can show who submitted each claim. If the admin API is
-  // unavailable, fall back to a short user id so cards stay readable.
   const loadClaimantNames = async (claimList) => {
     const ids = [
       ...new Set(claimList.map((claim) => claim.claimant_id))
@@ -135,12 +114,13 @@ function Admin() {
     if (ids.length === 0) return
 
     const fallbackNames = {}
-    for (const id of ids) {
+
+    ids.forEach((id) => {
       fallbackNames[id] = 'User ' + id.slice(0, 8)
-    }
+    })
 
     const {
-      data: { users },
+      data: { users } = {},
       error
     } = await supabase.auth.admin.listUsers({ perPage: 1000 })
 
@@ -151,21 +131,24 @@ function Admin() {
     }
 
     const names = {}
-    for (const id of ids) {
+
+    ids.forEach((id) => {
       const user = users.find((u) => u.id === id)
       names[id] =
         user?.user_metadata?.full_name ||
         user?.email ||
         fallbackNames[id]
-    }
+    })
 
     setClaimantNames(names)
   }
 
   useEffect(() => {
     const checkAdmin = async () => {
-      const { data: { user }, error: userError } =
-        await supabase.auth.getUser()
+      const {
+        data: { user },
+        error: userError
+      } = await supabase.auth.getUser()
 
       if (userError || !user) {
         window.location.href = '/login'
@@ -203,7 +186,6 @@ function Admin() {
 
     try {
       if (newStatus === 'approved') {
-        // First, mark the found report as returned.
         const { data: foundData, error: foundError } = await supabase
           .from('found_reports')
           .update({ status: 'returned' })
@@ -221,7 +203,6 @@ function Admin() {
 
         foundReportUpdated = true
 
-        // Next, update only the lost report linked to this claim.
         if (claim.lost_report_id) {
           const { data: lostData, error: lostError } = await supabase
             .from('lost_reports')
@@ -251,7 +232,6 @@ function Admin() {
         }
       }
 
-      // Change the claim status after report updates succeed.
       const { data: updatedClaim, error: claimError } = await supabase
         .from('claims')
         .update({ status: newStatus })
@@ -261,7 +241,6 @@ function Admin() {
         .maybeSingle()
 
       if (claimError || !updatedClaim) {
-        // Roll back report statuses if the claim could not be updated.
         if (lostReportUpdated) {
           await supabase
             .from('lost_reports')
@@ -324,31 +303,35 @@ function Admin() {
     return 'badge badge-returned'
   }
 
-  const filteredClaims =
-    statusFilter === 'all'
-      ? claims
-      : claims.filter((claim) => claim.status === statusFilter)
-
-  const statusCards = [
-    { key: 'all', label: 'All Claims', value: claims.length },
-    { key: 'pending', label: 'Pending', value: statistics.pendingClaims },
-    { key: 'approved', label: 'Approved', value: statistics.approvedClaims },
-    {
-      key: 'rejected',
-      label: 'Rejected',
-      value: claims.filter((claim) => claim.status === 'rejected').length
-    }
-  ]
-
   const formatDate = (date) => {
     if (!date) return 'N/A'
+
     const parsed = new Date(date)
+
     if (Number.isNaN(parsed.getTime())) return date
+
     return parsed.toLocaleDateString(undefined, {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
     })
+  }
+
+  const statusCards = [
+    { key: 'all', emoji: '📋', label: 'All Claims', value: claims.length },
+    { key: 'pending', emoji: '⏳', label: 'Pending Claims', value: statistics.pendingClaims },
+    { key: 'approved', emoji: '✅', label: 'Approved Claims', value: statistics.approvedClaims },
+    { key: 'rejected', emoji: '❌', label: 'Rejected Claims', value: statistics.rejectedClaims }
+  ]
+
+  const filteredClaims =
+    statusFilter === 'all'
+      ? claims
+      : claims.filter((claim) => claim.status === statusFilter)
+
+  const toggleFilter = (status) => {
+    setStatusFilter((current) => current === status ? 'all' : status)
+    setExpandedClaimId(null)
   }
 
   if (loading) {
@@ -359,12 +342,10 @@ function Admin() {
             <span className="brand-mark">◈</span>
             Find<span>It</span> Admin
           </a>
-
           <div className="nav-side">
             <a href="/" className="btn btn-ghost">Back to Home</a>
           </div>
         </nav>
-
         <div className="page-loading">Loading dashboard…</div>
       </div>
     )
@@ -377,7 +358,6 @@ function Admin() {
           <span className="brand-mark">◈</span>
           Find<span>It</span> Admin
         </a>
-
         <div className="nav-side">
           <a href="/" className="btn btn-ghost">Back to Home</a>
         </div>
@@ -405,19 +385,19 @@ function Admin() {
           </div>
         )}
 
-        {/* Clickable status filter cards */}
         <section className="admin-statistics rise">
           {statusCards.map((card) => (
             <button
               type="button"
               key={card.key}
-              className={`admin-stat-card ${
-                statusFilter === card.key ? 'active' : ''
+              className={`admin-stat-card clickable-stat-card ${
+                statusFilter === card.key ? 'selected active' : ''
               }`}
-              onClick={() => setStatusFilter(card.key)}
+              aria-pressed={statusFilter === card.key}
+              onClick={() => toggleFilter(card.key)}
             >
               <div>
-                <p>{card.label}</p>
+                <p>{card.emoji} {card.label}</p>
                 <strong>{card.value}</strong>
               </div>
             </button>
@@ -425,65 +405,85 @@ function Admin() {
 
           <div className="admin-stat-card">
             <div>
-              <p>Total Lost Reports</p>
+              <p>🔎 Total Lost Reports</p>
               <strong>{statistics.lostReports}</strong>
             </div>
           </div>
 
           <div className="admin-stat-card">
             <div>
-              <p>Total Found Reports</p>
+              <p>📦 Total Found Reports</p>
               <strong>{statistics.foundReports}</strong>
             </div>
           </div>
 
           <div className="admin-stat-card">
             <div>
-              <p>Returned Items</p>
+              <p>🎉 Returned Items</p>
               <strong>{statistics.returnedItems}</strong>
             </div>
           </div>
         </section>
 
         <section className="admin-section rise">
-          <h2>
-            Submitted Claims
+          <div className="admin-claims-heading">
+            <h2>
+              📋 {statusFilter === 'all'
+                ? 'Submitted Claims'
+                : `${statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)} Claims`}
+            </h2>
+
             {statusFilter !== 'all' && (
               <button
                 type="button"
-                className="btn btn-ghost filter-clear"
-                onClick={() => setStatusFilter('all')}
+                className="btn btn-ghost"
+                onClick={() => {
+                  setStatusFilter('all')
+                  setExpandedClaimId(null)
+                }}
               >
-                Clear filter
+                Show All Claims
               </button>
             )}
-          </h2>
+          </div>
 
           {filteredClaims.length === 0 ? (
             <div className="empty-state">
-              {statusFilter === 'all'
+              {claims.length === 0
                 ? 'No claims have been submitted yet.'
-                : `No ${statusFilter} claims right now.`}
+                : `No ${statusFilter} claims found.`}
             </div>
           ) : (
             <div className="admin-grid">
               {filteredClaims.map((claim) => (
                 <div
-                  className="admin-card card"
+                  className={`admin-card card ${
+                    expandedClaimId === claim.id ? 'expanded' : ''
+                  }`}
                   key={claim.id}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setDetailClaim(claim)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setDetailClaim(claim)
+                  aria-expanded={expandedClaimId === claim.id}
+                  onClick={() =>
+                    setExpandedClaimId(
+                      expandedClaimId === claim.id ? null : claim.id
+                    )
+                  }
+                  onKeyDown={(event) => {
+                    if (
+                      event.target === event.currentTarget &&
+                      (event.key === 'Enter' || event.key === ' ')
+                    ) {
+                      event.preventDefault()
+                      setExpandedClaimId(
+                        expandedClaimId === claim.id ? null : claim.id
+                      )
                     }
                   }}
                 >
                   <div className="card-top">
                     <h3>
-                      {claim.found_reports?.item_name ||
+                      📦 {claim.found_reports?.item_name ||
                         'Item details unavailable'}
                     </h3>
                     <span className={statusBadge(claim.status)}>
@@ -535,28 +535,56 @@ function Admin() {
                     </p>
                   </div>
 
+                  {expandedClaimId === claim.id && (
+                    <div className="claim-reason expanded-claim-details">
+                      <strong>Additional Claim Details</strong>
+
+                      <p><span>Claimant ID:</span> {claim.claimant_id}</p>
+                      <p>
+                        <span>Claim Submitted:</span>{' '}
+                        {claim.created_at
+                          ? new Date(claim.created_at).toLocaleString()
+                          : 'N/A'}
+                      </p>
+                      <p><span>Found Report ID:</span> {claim.found_report_id || 'N/A'}</p>
+                      <p><span>Lost Report ID:</span> {claim.lost_report_id || 'N/A'}</p>
+                      <p><span>Lost Item Category:</span> {claim.lost_reports?.category || 'N/A'}</p>
+                      <p><span>Lost Location:</span> {claim.lost_reports?.location_lost || 'N/A'}</p>
+
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          setDetailClaim(claim)
+                        }}
+                      >
+                        View Full Details
+                      </button>
+
+                      <p className="claim-expand-hint">
+                        Click the card again to hide these details.
+                      </p>
+                    </div>
+                  )}
+
                   {claim.status === 'pending' && (
-                    <div className="admin-actions">
+                    <div
+                      className="admin-actions"
+                      onClick={(event) => event.stopPropagation()}
+                    >
                       <button
                         className="btn btn-success"
                         disabled={updatingClaimId !== null}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          updateClaimStatus(claim, 'approved')
-                        }}
+                        onClick={() => updateClaimStatus(claim, 'approved')}
                       >
-                        {updatingClaimId === claim.id
-                          ? 'Updating…'
-                          : 'Approve'}
+                        {updatingClaimId === claim.id ? 'Updating…' : 'Approve'}
                       </button>
 
                       <button
                         className="btn btn-danger reject-btn"
                         disabled={updatingClaimId !== null}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          updateClaimStatus(claim, 'rejected')
-                        }}
+                        onClick={() => updateClaimStatus(claim, 'rejected')}
                       >
                         Reject
                       </button>
@@ -569,7 +597,6 @@ function Admin() {
         </section>
       </main>
 
-      {/* Detailed claim view */}
       {detailClaim && (
         <div
           className="claim-overlay"
@@ -579,7 +606,7 @@ function Admin() {
         >
           <div
             className="claim-form admin-detail card rise"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="claim-form-head">
               <h2>Claim Details</h2>
@@ -616,8 +643,7 @@ function Admin() {
                   : ''}
               </p>
               <p>
-                Found at{' '}
-                {detailClaim.found_reports?.location_found || 'N/A'} on{' '}
+                Found at {detailClaim.found_reports?.location_found || 'N/A'} on{' '}
                 {formatDate(detailClaim.found_reports?.date_found)}
               </p>
               {detailClaim.found_reports?.description && (
