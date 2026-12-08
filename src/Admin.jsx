@@ -106,38 +106,16 @@ function Admin() {
     return claimsResult.data || []
   }
 
+  // Safely display claimant IDs without accessing the privileged Admin API.
   const loadClaimantNames = async (claimList) => {
     const ids = [
       ...new Set(claimList.map((claim) => claim.claimant_id))
     ].filter(Boolean)
 
-    if (ids.length === 0) return
-
-    const fallbackNames = {}
-
-    ids.forEach((id) => {
-      fallbackNames[id] = 'User ' + id.slice(0, 8)
-    })
-
-    const {
-      data: { users } = {},
-      error
-    } = await supabase.auth.admin.listUsers({ perPage: 1000 })
-
-    if (error || !users) {
-      console.error('Could not load claimant names:', error)
-      setClaimantNames(fallbackNames)
-      return
-    }
-
     const names = {}
 
     ids.forEach((id) => {
-      const user = users.find((u) => u.id === id)
-      names[id] =
-        user?.user_metadata?.full_name ||
-        user?.email ||
-        fallbackNames[id]
+      names[id] = 'User ' + id.slice(0, 8)
     })
 
     setClaimantNames(names)
