@@ -54,69 +54,95 @@ function ReportLost() {
 
   return (
     <div className="report-page">
-      <div className="report-card">
+      <div className="report-card card rise">
+        <div className="report-icon">🔎</div>
         <h1>Report a Lost Item</h1>
-        <p>Tell us about the item you've lost on campus.</p>
+        <p>Tell us about the item you&apos;ve lost on campus.</p>
 
         <form onSubmit={handleSubmit}>
-          <label>Item Name</label>
-          <input
-            type="text"
-            placeholder="e.g. Black Wallet"
-            value={itemName}
-            onChange={(e) => setItemName(e.target.value)}
-            required
-          />
+          <div className="field">
+            <label htmlFor="lost-name">Item Name</label>
+            <input
+              id="lost-name"
+              type="text"
+              placeholder="e.g. Black Wallet"
+              value={itemName}
+              onChange={(e) => setItemName(e.target.value)}
+              required
+            />
+          </div>
 
-          <label>Category</label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            required
-          >
-            <option value="">Select a category</option>
-            <option>Electronics</option>
-            <option>Books & Notes</option>
-            <option>Bags & Wallets</option>
-            <option>Accessories</option>
-            <option>Clothing</option>
-            <option>Other</option>
-          </select>
+          <div className="field">
+            <label htmlFor="lost-category">Category</label>
+            <select
+              id="lost-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+            >
+              <option value="">Select a category</option>
+              <option>Electronics</option>
+              <option>Books &amp; Notes</option>
+              <option>Bags &amp; Wallets</option>
+              <option>Accessories</option>
+              <option>Clothing</option>
+              <option>Other</option>
+            </select>
+          </div>
 
-          <label>Description</label>
-          <textarea
-            placeholder="Describe the item..."
-            rows="4"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            required
-          />
+          <div className="field">
+            <label htmlFor="lost-description">Description</label>
+            <textarea
+              id="lost-description"
+              placeholder="Describe the item — colour, brand, distinguishing marks…"
+              rows="4"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+            />
+          </div>
 
-          <label>Date Lost</label>
-          <input
-            type="date"
-            value={dateLost}
-            onChange={(e) => setDateLost(e.target.value)}
-            required
-          />
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="lost-date">Date Lost</label>
+              <input
+                id="lost-date"
+                type="date"
+                value={dateLost}
+                onChange={(e) => setDateLost(e.target.value)}
+                required
+              />
+            </div>
 
-          <label>Location Lost</label>
-          <input
-            type="text"
-            placeholder="e.g. Library, Block A"
-            value={locationLost}
-            onChange={(e) => setLocationLost(e.target.value)}
-            required
-          />
+            <div className="field">
+              <label htmlFor="lost-location">Location Lost</label>
+              <input
+                id="lost-location"
+                type="text"
+                placeholder="e.g. Library, Block A"
+                value={locationLost}
+                onChange={(e) => setLocationLost(e.target.value)}
+                required
+              />
+            </div>
+          </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Submitting...' : 'Submit Lost Report'}
+          {message && (
+            <div
+              className={`alert ${
+                message.startsWith('Error') ? 'alert-error' : 'alert-success'
+              }`}
+            >
+              {message}
+            </div>
+          )}
+
+          <button className="btn btn-primary report-submit" type="submit" disabled={loading}>
+            {loading ? 'Submitting…' : 'Submit Lost Report'}
           </button>
         </form>
 
-        {message && <p>{message}</p>}
-
-        <a href="/dashboard">Back to Dashboard</a>
+        <a href="/" className="report-back">← Back to Dashboard</a>
       </div>
     </div>
   )
