@@ -12,11 +12,33 @@ It brings lost-item reports, found-item reports, claim submissions, and admin ve
 
 Losing personal belongings on campus can be stressful. Finding the owner of an item that has been found can also be difficult.
 
-FindIt aims to simplify this process by providing a centralized platform where students and staff can report lost or found items, discover possible matches, and submit claims.
+FindIt aims to simplify this process by providing a centralised platform where students and staff can report lost or found items, discover possible matches, and submit claims.
+
+## 🏙️ Chosen Challenge Vertical – Smart Infrastructure
+
+FindIt addresses a campus-level infrastructure problem by providing a centralised digital system for managing lost and found belongings.
+
+It improves coordination between students, staff, and administrators through organised reporting, searchable records, claim management, and notifications.
+
+The platform aims to make campus lost-and-found management more accessible, organised, and efficient.
+
+## 🧠 Approach and Logic
+
+FindIt follows a structured approach to manage the lost-and-found process:
+
+- **Report Management:** Users submit details of lost or found belongings.
+- **Rule-Based Matching:** The platform compares available report details, such as item category, keywords, date, and campus location, to suggest possible matches.
+- **Claim Management:** Users submit claims with explanations to support their ownership.
+- **Admin Verification:** Administrators review claims and approve or reject them.
+- **Status Updates:** Approved claims update the linked reports to show that the item has been returned.
+- **Notifications:** Users and administrators receive relevant claim notifications.
+
+The current matching system uses rule-based logic and does not use AI.
 
 ## ✨ Features
 
 ### Student / Staff Features
+
 - User registration and login
 - Submit lost-item reports
 - Submit found-item reports
@@ -28,6 +50,7 @@ FindIt aims to simplify this process by providing a centralized platform where s
 - View notification history
 
 ### Admin Features
+
 - Dedicated admin dashboard
 - View and verify submitted claims
 - Approve or reject claims
@@ -75,6 +98,15 @@ The main database tables are:
 | `admin_users` | Identifies authorized administrators |
 | `notifications` | Stores user notifications |
 
+## 📋 Assumptions
+
+- Students and staff have access to the platform and can register for an account.
+- Users provide accurate information when reporting lost or found items.
+- The platform is intended for use within a campus environment.
+- Administrators are responsible for reviewing and verifying ownership claims.
+- Possible matches are suggestions and require user or administrator verification.
+- Internet connectivity is required to access the platform.
+
 ## 🔮 Future Enhancements
 
 The following features are planned for future development:
@@ -98,9 +130,11 @@ The following features are planned for future development:
 
 **Project Name:** FindIt – Smart Campus Lost & Found Platform
 
+**Selected Vertical:** Smart Infrastructure
+
 **Repository:** [GitHub – FindIt](https://github.com/tejaswinireddym/FindIt)
 
-**Development Branch:** `improved-version`
+**Development Branch:** `main`
 
 **Live Application:** [https://find-it-one-black.vercel.app/](https://find-it-one-black.vercel.app/)
 
