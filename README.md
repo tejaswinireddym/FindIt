@@ -60,7 +60,7 @@ The current matching system uses rule-based logic and does not use AI.
 
 ## 🛠️ Technology Stack
 
-| Technology | Purpose |
+| **Technology** | **Purpose** |
 |---|---|
 | React.js | Frontend development |
 | Vite | Development server and build tool |
@@ -72,6 +72,17 @@ The current matching system uses rule-based logic and does not use AI.
 | Supabase Realtime | Live updates and notifications |
 | GitHub | Version control and code storage |
 | Vercel | Application hosting |
+
+## 🧪 Testing
+
+The project was validated through automated tests and manual functional checks.
+
+- **Automated Tests:** Four tests using Node.js's built-in test runner to validate keyword extraction and rule-based matching logic.
+- **Linting:** ESLint checks completed without errors or warnings.
+- **Build Verification:** Production build completed successfully using Vite.
+- **Manual Testing:** Student and admin workflows, claim approval and rejection, notifications, and report status updates were tested.
+
+All four automated matching tests passed.
 
 ## ⚙️ How It Works
 
@@ -90,7 +101,7 @@ FindIt uses PostgreSQL through Supabase.
 
 The main database tables are:
 
-| Table | Purpose |
+| **Table** | **Purpose** |
 |---|---|
 | `lost_reports` | Stores lost-item reports |
 | `found_reports` | Stores found-item reports |
@@ -125,6 +136,7 @@ The following features are planned for future development:
 - Row Level Security (RLS) is enabled on the project's database tables.
 - The frontend uses a Supabase publishable key.
 - Private service-role keys should never be exposed in frontend code or public repositories.
+- Privileged Supabase Admin Auth operations are not performed directly from frontend code.
 
 ## 👩‍💻 Project Information
 
