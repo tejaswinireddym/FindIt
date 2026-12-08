@@ -12,6 +12,14 @@ import NotificationCenter from './NotificationCenter'
 import { supabase } from './supabase'
 import { useState, useEffect } from 'react'
 
+function RedirectToLogin() {
+  useEffect(() => {
+    window.location.href = '/login'
+  }, [])
+
+  return null
+}
+
 function App() {
   const currentPath = window.location.pathname
 
@@ -50,8 +58,7 @@ function App() {
 
   if (currentPath === '/admin') {
     if (!session) {
-      window.location.href = '/login'
-      return null
+      return <RedirectToLogin />
     }
 
     return (
@@ -65,8 +72,7 @@ function App() {
 
   if (currentPath === '/report-lost') {
     if (!session) {
-      window.location.href = '/login'
-      return null
+      return <RedirectToLogin />
     }
 
     return (
@@ -80,8 +86,7 @@ function App() {
 
   if (currentPath === '/report-found') {
     if (!session) {
-      window.location.href = '/login'
-      return null
+      return <RedirectToLogin />
     }
 
     return (
@@ -95,8 +100,7 @@ function App() {
 
   if (currentPath === '/browse-reports') {
     if (!session) {
-      window.location.href = '/login'
-      return null
+      return <RedirectToLogin />
     }
 
     return (

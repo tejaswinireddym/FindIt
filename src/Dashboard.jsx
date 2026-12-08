@@ -20,41 +20,7 @@ function Dashboard() {
 
   const [activityLoading, setActivityLoading] = useState(true)
 
-  useEffect(() => {
-    const getUser = async () => {
-      try {
-        const { data, error } = await supabase.auth.getUser()
-
-        if (error) {
-          setError(error.message)
-        } else if (data.user) {
-          setUser(data.user)
-
-          const { data: adminData, error: adminError } =
-            await supabase
-              .from('admin_users')
-              .select('user_id')
-              .eq('user_id', data.user.id)
-              .maybeSingle()
-
-          if (!adminError && adminData) {
-            setIsAdmin(true)
-          }
-
-          await loadActivity(data.user.id)
-        }
-      } catch (err) {
-        setError('Unable to load your account.')
-      } finally {
-        setLoading(false)
-        setActivityLoading(false)
-      }
-    }
-
-    getUser()
-  }, [])
-
-  const loadActivity = async (userId) => {
+  async function loadActivity(userId) {
     const [lostResult, foundResult, claimsResult] =
       await Promise.all([
         supabase
@@ -125,6 +91,40 @@ function Dashboard() {
       }
     }
   }
+
+  useEffect(() => {
+    const getUser = async () => {
+      try {
+        const { data, error } = await supabase.auth.getUser()
+
+        if (error) {
+          setError(error.message)
+        } else if (data.user) {
+          setUser(data.user)
+
+          const { data: adminData, error: adminError } =
+            await supabase
+              .from('admin_users')
+              .select('user_id')
+              .eq('user_id', data.user.id)
+              .maybeSingle()
+
+          if (!adminError && adminData) {
+            setIsAdmin(true)
+          }
+
+          await loadActivity(data.user.id)
+        }
+      } catch {
+        setError('Unable to load your account.')
+      } finally {
+        setLoading(false)
+        setActivityLoading(false)
+      }
+    }
+
+    getUser()
+  }, [])
 
   const handleLogout = async () => {
     await supabase.auth.signOut()

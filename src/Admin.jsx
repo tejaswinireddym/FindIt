@@ -172,7 +172,6 @@ function Admin() {
     }
 
     checkAdmin()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const updateClaimStatus = async (claim, newStatus) => {
