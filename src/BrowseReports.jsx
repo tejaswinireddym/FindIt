@@ -45,6 +45,7 @@ function BrowseReports() {
   const [error, setError] = useState('')
   const [currentUserId, setCurrentUserId] = useState(null)
   const [selectedReportId, setSelectedReportId] = useState(null)
+  const [selectedReport, setSelectedReport] = useState(null)
 
   useEffect(() => {
     const fetchReports = async () => {
@@ -229,6 +230,18 @@ function BrowseReports() {
             <div className="report-grid">
               {filteredLost.map(item => (
                 <div className="report-card" key={item.id}>
+                  {item.image_url && (
+                    <img
+                      src={item.image_url}
+                      alt={item.item_name}
+                      className="report-image"
+                      loading="lazy"
+                      onError={e => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  )}
+
                   <div className="card-top">
                     <span className="card-cat-icon" aria-hidden="true">
                       {categoryIcon(item.category)}
@@ -249,6 +262,19 @@ function BrowseReports() {
                     <p><span>Reported</span>{formatDate(item.date_lost)}</p>
                     <p><span>Location</span>{item.location_lost}</p>
                   </div>
+
+                  <button
+                    className="btn btn-secondary card-btn"
+                    type="button"
+                    onClick={() => setSelectedReport({
+                      ...item,
+                      reportType: 'Lost',
+                      reportDate: item.date_lost,
+                      reportLocation: item.location_lost
+                    })}
+                  >
+                    View Details
+                  </button>
                 </div>
               ))}
 
@@ -283,6 +309,18 @@ function BrowseReports() {
             <div className="report-grid">
               {filteredFound.map(item => (
                 <div className="report-card" key={item.id}>
+                  {item.image_url && (
+                    <img
+                      src={item.image_url}
+                      alt={item.item_name}
+                      className="report-image"
+                      loading="lazy"
+                      onError={e => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  )}
+
                   <div className="card-top">
                     <span className="card-cat-icon" aria-hidden="true">
                       {categoryIcon(item.category)}
@@ -303,6 +341,19 @@ function BrowseReports() {
                     <p><span>Reported</span>{formatDate(item.date_found)}</p>
                     <p><span>Location</span>{item.location_found}</p>
                   </div>
+
+                  <button
+                    className="btn btn-secondary card-btn"
+                    type="button"
+                    onClick={() => setSelectedReport({
+                      ...item,
+                      reportType: 'Found',
+                      reportDate: item.date_found,
+                      reportLocation: item.location_found
+                    })}
+                  >
+                    View Details
+                  </button>
 
                   {item.status === 'open' &&
                     item.user_id !== currentUserId && (
@@ -411,6 +462,97 @@ function BrowseReports() {
               </p>
             )}
           </section>
+        )}
+
+        {/* Individual Report Details */}
+        {selectedReport && (
+          <div
+            className="report-details-overlay"
+            onClick={() => setSelectedReport(null)}
+          >
+            <div
+              className="report-details-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="report-details-title"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="report-details-header">
+                <h2 id="report-details-title">Report Details</h2>
+
+                <button
+                  type="button"
+                  className="report-details-close"
+                  onClick={() => setSelectedReport(null)}
+                  aria-label="Close report details"
+                >
+                  ×
+                </button>
+              </div>
+
+              {selectedReport.image_url ? (
+                <img
+                  src={selectedReport.image_url}
+                  alt={selectedReport.item_name}
+                  className="report-details-image"
+                  onError={e => {
+                    e.currentTarget.style.display = 'none'
+                  }}
+                />
+              ) : (
+                <div className="report-details-no-image">
+                  <span>{categoryIcon(selectedReport.category)}</span>
+                  <p>No image uploaded for this report.</p>
+                </div>
+              )}
+
+              <span className={`report-label ${
+                selectedReport.reportType === 'Lost'
+                  ? 'lost-label'
+                  : 'found-label'
+              }`}>
+                {selectedReport.reportType} Item
+              </span>
+
+              <h3 className="report-details-name">
+                {selectedReport.item_name}
+              </h3>
+
+              <p className="report-details-description">
+                {selectedReport.description || 'No description provided.'}
+              </p>
+
+              <div className="report-details-meta">
+                <p>
+                  <span>Category</span>
+                  {selectedReport.category || 'N/A'}
+                </p>
+
+                <p>
+                  <span>Status</span>
+                  {selectedReport.status || 'N/A'}
+                </p>
+
+                <p>
+                  <span>Date</span>
+                  {formatDate(selectedReport.reportDate)}
+                </p>
+
+                <p>
+                  <span>Location</span>
+                  {selectedReport.reportLocation || 'N/A'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-primary report-details-done"
+                onClick={() => setSelectedReport(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Claim Form */}

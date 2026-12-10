@@ -1,2 +1,22 @@
+
 /* ReportFound shares the report form styles */
 @import './ReportLost.css';
+
+/* Back button styling */
+.report-back {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid #6554d9;
+  border-radius: 10px;
+  background: transparent;
+  color: #6554d9;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.report-back:hover {
+  background: #f1efff;
+}

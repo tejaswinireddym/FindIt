@@ -9,39 +9,87 @@ function ReportLost() {
   const [description, setDescription] = useState('')
   const [dateLost, setDateLost] = useState('')
   const [locationLost, setLocationLost] = useState('')
+  const [selectedImage, setSelectedImage] = useState(null)
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage('')
-    setLoading(true)
 
-    const { data: { user }, error: userError } =
-      await supabase.auth.getUser()
+    if (selectedImage) {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
 
-    if (userError || !user) {
-      setMessage('Please log in again before submitting.')
-      setLoading(false)
-      return
+      if (!allowedTypes.includes(selectedImage.type)) {
+        setMessage('Error: Please select a JPG, PNG, or WebP image.')
+        return
+      }
+
+      if (selectedImage.size > 5 * 1024 * 1024) {
+        setMessage('Error: Image size must be less than 5 MB.')
+        return
+      }
     }
 
-    const { error } = await supabase
-      .from('lost_reports')
-      .insert({
-        user_id: user.id,
-        item_name: itemName,
-        category: category,
-        description: description,
-        date_lost: dateLost,
-        location_lost: locationLost
-      })
+    setLoading(true)
 
-    setLoading(false)
+    let uploadedFilePath = null
 
-    if (error) {
-      setMessage('Error: ' + error.message)
-    } else {
+    try {
+      const {
+        data: { user },
+        error: userError
+      } = await supabase.auth.getUser()
+
+      if (userError || !user) {
+        throw new Error('Please log in again before submitting.')
+      }
+
+      let imageUrl = null
+
+      // Upload image if selected
+      if (selectedImage) {
+        const extension = selectedImage.name.split('.').pop().toLowerCase()
+
+        uploadedFilePath =
+          `${user.id}/${crypto.randomUUID()}.${extension}`
+
+        const { error: uploadError } = await supabase.storage
+          .from('item-images')
+          .upload(uploadedFilePath, selectedImage, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: selectedImage.type
+          })
+
+        if (uploadError) {
+          throw uploadError
+        }
+
+        const { data } = supabase.storage
+          .from('item-images')
+          .getPublicUrl(uploadedFilePath)
+
+        imageUrl = data.publicUrl
+      }
+
+      // Save lost report
+      const { error: insertError } = await supabase
+        .from('lost_reports')
+        .insert({
+          user_id: user.id,
+          item_name: itemName,
+          category: category,
+          description: description,
+          date_lost: dateLost,
+          location_lost: locationLost,
+          image_url: imageUrl
+        })
+
+      if (insertError) {
+        throw insertError
+      }
+
       setMessage('Lost item report submitted successfully!')
 
       setItemName('')
@@ -49,6 +97,23 @@ function ReportLost() {
       setDescription('')
       setDateLost('')
       setLocationLost('')
+      setSelectedImage(null)
+
+      const imageInput = document.getElementById('lost-image')
+      if (imageInput) imageInput.value = ''
+
+    } catch (error) {
+      console.error('Lost report submission error:', error)
+
+      if (uploadedFilePath) {
+        await supabase.storage
+          .from('item-images')
+          .remove([uploadedFilePath])
+      }
+
+      setMessage('Error: ' + (error.message || 'Something went wrong.'))
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -127,6 +192,27 @@ function ReportLost() {
             </div>
           </div>
 
+          <div className="field">
+            <label htmlFor="lost-image">
+              Upload Item Image (Optional)
+            </label>
+
+            <input
+              id="lost-image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) =>
+                setSelectedImage(e.target.files?.[0] || null)
+              }
+            />
+
+            <small>JPG, PNG or WebP. Maximum size: 5 MB.</small>
+
+            {selectedImage && (
+              <p>Selected: {selectedImage.name}</p>
+            )}
+          </div>
+
           {message && (
             <div
               className={`alert ${
@@ -137,12 +223,18 @@ function ReportLost() {
             </div>
           )}
 
-          <button className="btn btn-primary report-submit" type="submit" disabled={loading}>
+          <button
+            className="btn btn-primary report-submit"
+            type="submit"
+            disabled={loading}
+          >
             {loading ? 'Submitting…' : 'Submit Lost Report'}
           </button>
         </form>
 
-        <a href="/" className="report-back">← Back to Dashboard</a>
+        <a href="/" className="report-back">
+          ← Back to Dashboard
+        </a>
       </div>
     </div>
   )
