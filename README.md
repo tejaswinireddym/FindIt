@@ -1,8 +1,8 @@
 # FindIt – Smart Campus Lost & Found Platform
 
-**FindIt** is a web-based platform designed to help students and staff report, search for, and recover lost belongings within a campus.
+FindIt is a web-based platform designed to help students and staff report, search for, and recover lost belongings within a campus.
 
-It brings lost-item reports, found-item reports, claim submissions, and admin verification together in one place.
+It brings lost-item reports, found-item reports, image uploads, possible-match suggestions, claim submissions, and admin verification together in one place.
 
 ## 🌐 Live Demo
 
@@ -20,13 +20,12 @@ FindIt addresses a campus-level infrastructure problem by providing a centralise
 
 It improves coordination between students, staff, and administrators through organised reporting, searchable records, claim management, and notifications.
 
-The platform aims to make campus lost-and-found management more accessible, organised, and efficient.
-
 ## 🧠 Approach and Logic
 
 FindIt follows a structured approach to manage the lost-and-found process:
 
 - **Report Management:** Users submit details of lost or found belongings.
+- **Image Upload:** Users can attach images to lost and found reports.
 - **Rule-Based Matching:** The platform compares available report details, such as item category, keywords, date, and campus location, to suggest possible matches.
 - **Claim Management:** Users submit claims with explanations to support their ownership.
 - **Admin Verification:** Administrators review claims and approve or reject them.
@@ -42,12 +41,16 @@ The current matching system uses rule-based logic and does not use AI.
 - User registration and login
 - Submit lost-item reports
 - Submit found-item reports
-- Browse, search, and filter reports
+- Upload images with lost and found reports
+- Browse lost and found reports
+- Search and filter reports by keyword and category
+- View detailed report information
 - Rule-based possible-match suggestions
 - Submit claims with ownership explanations
-- Link claims to personal lost-item reports
+- Link a claim to a personal lost-item report
 - Track reports and claims
 - View notification history
+- Receive claim status updates
 
 ### Admin Features
 
@@ -57,6 +60,8 @@ The current matching system uses rule-based logic and does not use AI.
 - Automatically update linked reports when a claim is approved
 - View dashboard statistics
 - Receive claim notifications
+
+**Privacy:** The found item's collection location is intended to be revealed to the claimant only after admin approval.
 
 ## 🛠️ Technology Stack
 
@@ -68,6 +73,7 @@ The current matching system uses rule-based logic and does not use AI.
 | Supabase Auth | User authentication |
 | PostgreSQL | Database |
 | Supabase Client SDK | Connecting the application to Supabase |
+| Supabase Storage | Storing uploaded item images |
 | Supabase Row Level Security (RLS) | Database access control |
 | Supabase Realtime | Live updates and notifications |
 | GitHub | Version control and code storage |
@@ -76,13 +82,14 @@ The current matching system uses rule-based logic and does not use AI.
 ## ⚙️ How It Works
 
 1. Students or staff sign in.
-2. They submit a lost-item or found-item report.
+2. They submit a lost-item or found-item report, optionally including an image.
 3. Report information is stored in the Supabase database.
-4. Users browse reports and receive possible-match suggestions through rule-based matching.
-5. A user submits a claim with an explanation of ownership.
-6. An admin reviews the claim and approves or rejects it.
-7. When approved, the linked reports are updated to show that the item has been returned.
-8. Notifications keep users informed about claim updates.
+4. Users browse reports and view detailed item information.
+5. FindIt compares reports and suggests possible matches through rule-based matching.
+6. A user submits a claim with an explanation of ownership.
+7. An admin reviews the claim and approves or rejects it.
+8. When approved, the linked reports are updated to show that the item has been returned.
+9. Notifications keep users informed about claim updates.
 
 ## 🗄️ Database Structure
 
@@ -97,6 +104,9 @@ The main database tables are:
 | `claims` | Stores submitted claims |
 | `admin_users` | Identifies authorized administrators |
 | `notifications` | Stores user notifications |
+| `profiles` | Stores additional user profile information |
+
+Uploaded item images are stored using Supabase Storage.
 
 ## 📋 Assumptions
 
@@ -104,7 +114,7 @@ The main database tables are:
 - Users provide accurate information when reporting lost or found items.
 - The platform is intended for use within a campus environment.
 - Administrators are responsible for reviewing and verifying ownership claims.
-- Possible matches are suggestions and require user or administrator verification.
+- Possible matches are suggestions and require verification.
 - Internet connectivity is required to access the platform.
 
 ## 🔮 Future Enhancements
@@ -112,19 +122,18 @@ The main database tables are:
 The following features are planned for future development:
 
 - AI-powered matching
-- Image upload for lost and found reports
 - AI-based image recognition
 - AI-assisted claim verification
-- More advanced matching capabilities
-
-*Note: These are future enhancements. They are not part of the current implementation.*
+- Semantic matching and more advanced matching capabilities
+- Dedicated mobile application
 
 ## 🔐 Security
 
 - Supabase Authentication is used for user authentication.
-- Row Level Security (RLS) is enabled on the project's database tables.
+- Row Level Security (RLS) is enabled on database tables.
+- Storage upload policies restrict authenticated users to their own image folders.
 - The frontend uses a Supabase publishable key.
-- Private service-role keys should never be exposed in frontend code or public repositories.
+- Private service-role keys and database credentials must never be exposed in frontend code or public repositories.
 
 ## 👩‍💻 Project Information
 
@@ -132,12 +141,12 @@ The following features are planned for future development:
 
 **Selected Vertical:** Smart Infrastructure
 
-**Repository:** [GitHub – FindIt](https://github.com/tejaswinireddym/FindIt)
+**Repository:** GitHub – FindIt
 
-**Development Branch:** `main`
+**Development Branch:** `findit-2.0`
 
-**Live Application:** [https://find-it-one-black.vercel.app/](https://find-it-one-black.vercel.app/)
+**Live Application:** https://find-it-one-black.vercel.app/
 
 ---
 
-**FindIt – Making lost things easier to find.**
+*FindIt – Making lost things easier to find.*
