@@ -2,6 +2,8 @@
 import './App.css'
 import Login from './Login'
 import Signup from './Signup'
+import ResetPassword from './ResetPassword'
+import Profile from './Profile'
 import Dashboard from './Dashboard'
 import ReportLost from './ReportLost'
 import ReportFound from './ReportFound'
@@ -54,6 +56,25 @@ function App() {
 
   if (currentPath === '/signup') {
     return <Signup />
+  }
+
+  if (currentPath === '/reset-password') {
+    return <ResetPassword />
+  }
+
+  // USER PROFILE
+  if (currentPath === '/profile') {
+    if (!session) {
+      return <RedirectToLogin />
+    }
+
+    return (
+      <>
+        <ClaimNotifications userId={session.user.id} />
+        <NotificationCenter userId={session.user.id} />
+        <Profile />
+      </>
+    )
   }
 
   if (currentPath === '/admin') {

@@ -58,6 +58,7 @@ function Dashboard() {
       console.error('Error loading claims:', claimsResult.error)
     } else {
       const userClaims = claimsResult.data || []
+
       const foundIds = [
         ...new Set(userClaims.map((claim) => claim.found_report_id))
       ]
@@ -154,7 +155,9 @@ function Dashboard() {
       <div className="dash-error">
         <div className="card dash-error-card">
           <p>{error || 'Please log in again.'}</p>
-          <a href="/login" className="btn btn-primary">Go to Login</a>
+          <a href="/login" className="btn btn-primary">
+            Go to Login
+          </a>
         </div>
       </div>
     )
@@ -173,7 +176,10 @@ function Dashboard() {
         </a>
 
         <div className="nav-side">
-          <div className="nav-avatar" title={fullName}>{initial}</div>
+          <div className="nav-avatar" title={fullName}>
+            {initial}
+          </div>
+
           <button className="btn btn-ghost" onClick={handleLogout}>
             Logout
           </button>
@@ -187,14 +193,24 @@ function Dashboard() {
           <p>Manage your lost and found reports from here.</p>
         </div>
 
+        {/* PROFILE CARD */}
         <div className="profile-card card rise">
           <div className="profile-row">
             <div className="profile-avatar">{initial}</div>
+
             <div className="profile-details">
               <h2>{fullName}</h2>
               <p>{user.email}</p>
             </div>
+
             <span className="badge badge-returned">{role}</span>
+
+            <button
+              className="btn btn-secondary"
+              onClick={() => window.location.href = '/profile'}
+            >
+              Edit Profile
+            </button>
           </div>
         </div>
 
@@ -205,7 +221,11 @@ function Dashboard() {
             <div className="action-card card">
               <div className="action-icon action-icon-lost">🔎</div>
               <h3>Report Lost Item</h3>
-              <p>Report something you&apos;ve misplaced on campus and let the community help you find it.</p>
+              <p>
+                Report something you&apos;ve misplaced on campus and let the
+                community help you find it.
+              </p>
+
               <button
                 className="btn btn-primary"
                 onClick={() => window.location.href = '/report-lost'}
@@ -217,7 +237,11 @@ function Dashboard() {
             <div className="action-card card">
               <div className="action-icon action-icon-found">📦</div>
               <h3>Report Found Item</h3>
-              <p>Help someone recover an item you&apos;ve found. Every return makes campus better.</p>
+              <p>
+                Help someone recover an item you&apos;ve found. Every return
+                makes campus better.
+              </p>
+
               <button
                 className="btn btn-success"
                 onClick={() => window.location.href = '/report-found'}
@@ -229,7 +253,11 @@ function Dashboard() {
             <div className="action-card card">
               <div className="action-icon action-icon-browse">🗂️</div>
               <h3>Browse Reports</h3>
-              <p>Search through all campus reports and discover possible matches for your items.</p>
+              <p>
+                Search through all campus reports and discover possible
+                matches for your items.
+              </p>
+
               <button
                 className="btn btn-secondary"
                 onClick={() => window.location.href = '/browse-reports'}
@@ -245,6 +273,7 @@ function Dashboard() {
                 <h3>Admin Dashboard</h3>
                 <p>Review submitted claims and verify ownership.</p>
               </div>
+
               <button
                 className="btn btn-primary"
                 onClick={() => window.location.href = '/admin'}
@@ -261,7 +290,7 @@ function Dashboard() {
             <div>
               <p className="eyebrow">YOUR ACCOUNT</p>
               <h2>My Activity</h2>
-              <p>Track the reports and claims you've submitted.</p>
+              <p>Track the reports and claims you&apos;ve submitted.</p>
             </div>
 
             <button
@@ -300,7 +329,9 @@ function Dashboard() {
                     <div className="claims-toggle-icon">🔎</div>
                     <div>
                       <h3>My Lost Reports</h3>
-                      <p>View and track the items you've reported missing.</p>
+                      <p>
+                        View and track the items you&apos;ve reported missing.
+                      </p>
                       <span>{lostReports.length} total reports</span>
                     </div>
                   </div>
@@ -318,7 +349,7 @@ function Dashboard() {
                   <div className="claims-expanded">
                     {lostReports.length === 0 ? (
                       <p className="activity-empty">
-                        You haven't submitted any lost reports yet.
+                        You haven&apos;t submitted any lost reports yet.
                       </p>
                     ) : (
                       <div className="activity-list">
@@ -326,9 +357,14 @@ function Dashboard() {
                           <div className="activity-card" key={report.id}>
                             <div>
                               <h4>{report.item_name}</h4>
-                              <p>{report.category} · {report.location_lost}</p>
-                              <small>Reported: {formatDate(report.created_at)}</small>
+                              <p>
+                                {report.category} · {report.location_lost}
+                              </p>
+                              <small>
+                                Reported: {formatDate(report.created_at)}
+                              </small>
                             </div>
+
                             <span className={statusClass(report.status)}>
                               {report.status}
                             </span>
@@ -347,7 +383,9 @@ function Dashboard() {
                     <div className="claims-toggle-icon">📦</div>
                     <div>
                       <h3>My Found Reports</h3>
-                      <p>View and track the items you've reported found.</p>
+                      <p>
+                        View and track the items you&apos;ve reported found.
+                      </p>
                       <span>{foundReports.length} total reports</span>
                     </div>
                   </div>
@@ -365,7 +403,7 @@ function Dashboard() {
                   <div className="claims-expanded">
                     {foundReports.length === 0 ? (
                       <p className="activity-empty">
-                        You haven't submitted any found reports yet.
+                        You haven&apos;t submitted any found reports yet.
                       </p>
                     ) : (
                       <div className="activity-list">
@@ -373,9 +411,14 @@ function Dashboard() {
                           <div className="activity-card" key={report.id}>
                             <div>
                               <h4>{report.item_name}</h4>
-                              <p>{report.category} · {report.location_found}</p>
-                              <small>Reported: {formatDate(report.created_at)}</small>
+                              <p>
+                                {report.category} · {report.location_found}
+                              </p>
+                              <small>
+                                Reported: {formatDate(report.created_at)}
+                              </small>
                             </div>
+
                             <span className={statusClass(report.status)}>
                               {report.status}
                             </span>
@@ -394,7 +437,10 @@ function Dashboard() {
                     <div className="claims-toggle-icon">📋</div>
                     <div>
                       <h3>My Claims</h3>
-                      <p>Track the claims you have submitted and check their status.</p>
+                      <p>
+                        Track the claims you have submitted and check their
+                        status.
+                      </p>
                       <span>{claims.length} total claims</span>
                     </div>
                   </div>
@@ -412,7 +458,7 @@ function Dashboard() {
                   <div className="claims-expanded">
                     {claims.length === 0 ? (
                       <p className="activity-empty">
-                        You haven't submitted any claims yet.
+                        You haven&apos;t submitted any claims yet.
                       </p>
                     ) : (
                       <div className="activity-list">
@@ -422,15 +468,20 @@ function Dashboard() {
                               <h4>
                                 {claim.foundReport?.item_name || 'Found item'}
                               </h4>
+
                               <p>
-                                {claim.foundReport?.category || 'Category unavailable'}
+                                {claim.foundReport?.category ||
+                                  'Category unavailable'}
                                 {' · '}
-                                {claim.foundReport?.location_found || 'Location unavailable'}
+                                {claim.foundReport?.location_found ||
+                                  'Location unavailable'}
                               </p>
+
                               <small>
                                 Submitted: {formatDate(claim.created_at)}
                               </small>
                             </div>
+
                             <span className={statusClass(claim.status)}>
                               {claim.status}
                             </span>

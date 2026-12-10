@@ -1,3 +1,4 @@
+
 /* Shared split-panel auth layout (Login + Signup) */
 
 .auth-page {
@@ -7,6 +8,7 @@
 }
 
 /* Branded side panel */
+
 .auth-visual {
   position: relative;
   flex: 1 1 46%;
@@ -15,7 +17,11 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 44px 48px;
-  background: linear-gradient(150deg, var(--lavender-700) 0%, var(--lavender-900) 100%);
+  background: linear-gradient(
+    150deg,
+    var(--lavender-700) 0%,
+    var(--lavender-900) 100%
+  );
   color: #fff;
 }
 
@@ -74,6 +80,7 @@
 }
 
 /* Form side */
+
 .auth-panel {
   flex: 1 1 54%;
   display: flex;
@@ -116,6 +123,87 @@
   margin-top: 6px;
 }
 
+/* Forgot password */
+
+.forgot-password {
+  display: flex;
+  justify-content: flex-end;
+  margin: -8px 0 20px;
+}
+
+.forgot-password button {
+  border: none;
+  background: transparent;
+  color: var(--lavender-700);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s ease;
+}
+
+.forgot-password button:hover {
+  color: var(--lavender-900);
+  text-decoration: underline;
+}
+
+.forgot-password button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Password visibility toggle */
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--ink-500);
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+  color: var(--lavender-700);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--lavender-700);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Success message */
+
+.auth-card .alert-success {
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Signup and navigation links */
+
 .signup-text,
 .signin-text {
   text-align: center;
@@ -147,6 +235,8 @@
 .back-home:hover {
   color: var(--lavender-900);
 }
+
+/* Responsive design */
 
 @media (max-width: 900px) {
   .auth-page {
